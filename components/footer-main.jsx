@@ -31,7 +31,7 @@ if (footer) {
     dark: true, // the footer is always charcoal, whatever the site theme
     rippleScale: 0.7, // slightly smaller rings to suit the short footer band
     rippleColor: "#ffffff",
-    cursorRippleOpacity: 0.52,
+    cursorRippleOpacity: 0.4, // new rings start about as bright as the footer subtext
     edgeBand: 18,
     fall: 24,
     textSel: ".footer-heading, .footer-subtext",
