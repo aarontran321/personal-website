@@ -503,6 +503,16 @@ export function initPond(hero) {
   function resize() {
     W = hero.clientWidth;
     H = hero.clientHeight;
+    // A pond laid out at zero size (e.g. a page loaded in a hidden or
+    // collapsed frame) has no tiles to build; sit idle until the
+    // ResizeObserver reports a real size.
+    if (!W || !H) {
+      active = false;
+      canvas.style.display = "none";
+      label.style.display = "none";
+      syncLoop();
+      return;
+    }
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     // Zooming the browser out makes CSS pixels physically smaller. Left alone,
     // the 6px tiles would shrink to a few screen pixels and the pond would turn
