@@ -338,8 +338,8 @@ html, body {
    text, whole box clickable. Used for the "computer science @ university
    of waterloo" phrase (yellow) and the BAAM / Retermina mentions in the
    hero bullets (blue), each redirecting to that project's main link --
-   demo first, GitHub fallback, same precedence as the project-card
-   click-through in script.js. */
+   demo first, GitHub fallback, same precedence as each project card's
+   title link. */
 /* One link treatment everywhere: full-strength text, a quiet underline,
    and a soft tint that only appears on hover. The --yellow/--blue/etc.
    modifiers only pick the hover tint. */
@@ -1011,12 +1011,15 @@ h2 {
 
 /* ==========================================
    PROJECTS — ASYMMETRIC BENTO GRID
-   Five tracks wide on desktop: Retermina (3) +
-   BAAM (2) form a tall hero row, then Personal
-   Website (2) + FaceRay (3) form a shorter row
-   directly beneath -- the column split flips
-   between the two rows so nothing lines up into
-   a rigid table, which is the point.
+   12 columns on desktop, three rows:
+     Retermina (8) + BAAM (4)         -- hero row
+     Laser Tag Now! (6) + Dowey (6)
+     Plotboard (6) + nutri.ai (6)
+   Each card spans two grid rows (preview, text) and shares them with
+   its neighbour through subgrid. Every preview in a row therefore ends
+   at the same line and every title starts on the same line, however
+   long the descriptions are -- no per-card height patches needed.
+   Previews in a row stretch to the tallest one's aspect-ratio height.
    ========================================== */
 section.projects {
   position: relative;
@@ -1025,16 +1028,41 @@ section.projects {
   padding: 140px clamp(32px, 6vw, 96px) 180px;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .bento-grid {
+  --card-gap-y: 56px;   /* between one row of cards and the next */
+  --meta-gap: 20px;     /* between a card's preview and its text */
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 24px;
-  margin-top: 36px; /* reserves the space .section-status used to occupy in-flow */
+  column-gap: 24px;
+  row-gap: var(--card-gap-y);
+  margin-top: 36px; /* reserves the space .section-status occupies out of flow */
 }
 
 .bento-card {
-  display: flex;
-  flex-direction: column;
+  position: relative; /* containing block for the stretched title link */
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: var(--meta-gap);
   min-width: 0;
   transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
@@ -1043,37 +1071,19 @@ section.projects {
   transform: translateY(-5px);
 }
 
-.bento-card--retermina { grid-column: span 8; grid-row: span 2; }
-.bento-card--baam      { grid-column: span 4; grid-row: span 2; }
-.bento-card--plotboard { grid-column: 1 / 7; grid-row: span 1; }
-.bento-card--dowey     { grid-column: span 6; grid-row: span 1; }
-.bento-card--lasertag  { grid-column: span 6; grid-row: span 1; }
-.bento-card--nutriai   { grid-column: 7 / 13; grid-row: span 1; }
-
-/* --- cards with a redirect target (live demo or GitHub) --- */
-.bento-card--clickable {
-  cursor: pointer;
-}
-
-.bento-card--clickable .bento-visual::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.14);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-
-.bento-card--clickable:hover .bento-visual::after {
-  opacity: 1;
-}
+.bento-card--retermina { grid-column: span 8; }
+.bento-card--baam      { grid-column: span 4; }
+.bento-card--lasertag,
+.bento-card--dowey,
+.bento-card--plotboard,
+.bento-card--nutriai   { grid-column: span 6; }
 
 /* --- shared visual container: every card type paints inside this box --- */
 .bento-visual {
   position: relative;
-  flex: 1;
-  min-height: 190px;
+  /* grid items with an aspect-ratio default to `start`; stretch them so
+     the shorter preview in a row grows to match the taller one */
+  align-self: stretch;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--card-border);
@@ -1085,36 +1095,15 @@ section.projects {
   border-color: var(--card-hover-border);
 }
 
-/* row 1 hero cards -- generous, matched heights so the terminal video and
-   the phone bezel both have room to render without the bottom getting cut */
-.bento-card--retermina .bento-visual {
-  aspect-ratio: 16 / 10;
-  min-height: 420px;
-}
-
-.bento-card--baam .bento-visual {
-  aspect-ratio: 4 / 5;
-  min-height: 420px;
-}
-
-.bento-card--dowey .bento-visual {
-  aspect-ratio: 16 / 9;
-  min-height: 340px;
-}
-
-/* --- Laser Tag Now!: pairs with Dowey above the trailing projects --- */
-.bento-card--lasertag .bento-visual {
-  aspect-ratio: 4 / 3;
-  min-height: 220px;
-}
-
-/* Keep the final row's landscape previews aligned above their descriptions. */
+/* Ratios match the media each card holds, so object-fit: cover trims
+   at most a sliver. Paired cards share a ratio so neither gets stretched
+   into a shape that crops the other's recording. */
+.bento-card--retermina .bento-visual { aspect-ratio: 16 / 10; }
+.bento-card--baam .bento-visual      { aspect-ratio: 4 / 5; }
+.bento-card--lasertag .bento-visual,
+.bento-card--dowey .bento-visual     { aspect-ratio: 16 / 9; }
 .bento-card--plotboard .bento-visual,
-.bento-card--nutriai .bento-visual {
-  flex: none;
-  aspect-ratio: 1280 / 726;
-  min-height: 0;
-}
+.bento-card--nutriai .bento-visual   { aspect-ratio: 1280 / 726; }
 
 .thumb-img,
 .thumb-video {
@@ -1143,25 +1132,7 @@ section.projects {
   opacity: 1;
 }
 
-/* two-clip sequence player (e.g. Laser Tag Now!) -- clips stack absolute
-   and are cross-faded by JS toggling .is-active as each one finishes,
-   so only one is ever visible/audible at a time */
-.seq-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.seq-video.is-active {
-  opacity: 1;
-}
-
-/* --- Type B: Retermina, desktop workspace mockup with chrome bar + sidebar --- */
+/* --- Retermina: desktop workspace mockup with chrome bar + sidebar --- */
 .bento-visual--mockup {
   display: flex;
   flex-direction: column;
@@ -1226,17 +1197,10 @@ section.projects {
   overflow: hidden;
 }
 
-/* --- Type C: BAAM, phone frame floating on a soft pastel field ---
-   .bento-visual--phone is a flex item of .bento-card (column flex) whose
-   own height comes from the grid's row-track stretch. That chain makes
-   its height "definite" for flex-layout purposes but NOT for a plain
-   `height: %` on a descendant -- percentage heights are the classic
-   flex/grid footgun and silently collapse instead of erroring. Pin the
-   phone with `top`/`bottom` insets on an absolutely-positioned element
-   instead: those resolve against the actual rendered box regardless of
-   how that box's own height was computed, so this reliably reads as an
-   exact 96%-of-container fill with `width: auto` deriving from the
-   aspect-ratio. */
+/* --- BAAM + Laser Tag Now!: phone frame floating on a soft pastel field.
+   The frame is pinned with top/bottom insets rather than `height: %`:
+   insets resolve against the rendered box however its height was
+   computed, and width follows from the aspect-ratio. */
 .bento-visual--phone {
   background: linear-gradient(160deg, #ffe1ea 0%, #dfe7ff 100%);
 }
@@ -1247,7 +1211,6 @@ section.projects {
   bottom: 2%;
   left: 50%;
   transform: translateX(-50%);
-  width: auto;
   aspect-ratio: 9 / 19.5;
   background: #0c0c0e;
   border-radius: 30px;
@@ -1276,7 +1239,7 @@ section.projects {
   background: #000;
 }
 
-/* Match the thumbnail's native ratio and fill the frame at every size. */
+/* --- Plotboard: centre the field, and no zoom (it would crop the yard lines) --- */
 .bento-visual--field .thumb-img,
 .bento-visual--field .thumb-video {
   object-position: center;
@@ -1286,34 +1249,38 @@ section.projects {
   transform: none;
 }
 
-/* --- nutri.ai: solid coral field behind the app screen recording --- */
-.bento-visual--nutriai {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fb7185;
-}
-
-/* --- text block stacked under the visual --- */
+/* --- text block under the visual ---
+   Two columns: the text, and the GitHub / live links level with the
+   eyebrow + title. Deliberately not position: relative, so the title
+   link's ::after reaches past it and covers the whole card. */
 .project-meta {
-  position: relative;
-  margin-top: 20px;
-  padding-right: 88px; /* keeps text clear of the floating links */
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 7px;
+  align-content: start;
 }
 
-/* github + live links float to the far right, level with the eyebrow/title */
+.project-meta > :not(.project-links) {
+  grid-column: 1;
+}
+
+/* Padding with an equal negative margin grows each hit area to ~39px
+   without moving the 19px icon. */
 .project-links {
-  position: absolute;
-  top: 4px;
-  right: 0;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: start;
+  position: relative;
+  z-index: 1; /* above the stretched title link */
   display: flex;
-  gap: 14px;
+  margin: -10px -10px 0 0;
 }
 
 .project-links a {
+  position: relative;
+  padding: 10px;
+  border-radius: 10px;
   color: var(--btn-icon-color);
   display: inline-flex;
   align-items: center;
@@ -1329,6 +1296,11 @@ section.projects {
 .project-links a:hover {
   color: var(--text-color);
   transform: translateY(-2px);
+}
+
+.project-links a:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: -2px;
 }
 
 .project-eyebrow {
@@ -1348,6 +1320,30 @@ section.projects {
   color: var(--text-color);
 }
 
+/* The title link covers the whole card, so clicking anywhere opens the
+   project (live demo if there is one, else GitHub) -- a real link, so
+   keyboard, cmd/middle-click and the status-bar URL all work. */
+.project-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+.project-link:focus-visible {
+  outline: none;
+}
+
+.project-link:focus-visible::after {
+  outline: 2px solid #60a5fa;
+  outline-offset: 6px;
+}
+
 .project-desc {
   font-size: 0.82rem;
   font-weight: 400;
@@ -1355,92 +1351,68 @@ section.projects {
   line-height: 1.55;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .bento-card,
+  .thumb-img,
+  .project-links a {
+    transition: none;
+  }
+
+  .bento-card:hover,
+  .bento-card:hover .thumb-img,
+  .project-links a:hover {
+    transform: none;
+  }
+
+  .status-blob,
+  .status-ticker {
+    animation: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .bento-grid {
     grid-template-columns: repeat(2, 1fr);
+    --card-gap-y: 44px;
   }
 
+  /* landscape media gets the full width; the two phones share a row */
   .bento-card--retermina,
-  .bento-card--dowey {
-    grid-column: span 2;
-    grid-row: span 1;
-  }
+  .bento-card--dowey { grid-column: span 2; }
 
-  .bento-card--plotboard {
-    grid-column: 1 / 2;
-    grid-row: span 1;
-  }
-
-  /* the two phone projects share a row, side by side, so neither one
-     sits alone in a half-width column with an empty gap beside it */
   .bento-card--baam,
-  .bento-card--lasertag {
-    grid-column: span 1;
-    grid-row: span 1;
-  }
+  .bento-card--lasertag,
+  .bento-card--plotboard,
+  .bento-card--nutriai { grid-column: span 1; }
 
-  /* same fixed shape for both phone previews (no flex stretch), so their
-     titles and descriptions start on the same line */
-  .bento-card--baam .bento-visual,
-  .bento-card--lasertag .bento-visual {
-    flex: none;
-    aspect-ratio: 4 / 5;
-  }
-
-  .bento-card--nutriai {
-    grid-column: 2 / 3;
-    grid-row: span 1;
-  }
-
-  /* the desktop min-heights are taller than a narrow column is wide, which
-     forces a portrait box around landscape media and lets object-fit: cover
-     shave the sides off. Drop the floor and let aspect-ratio set the height. */
-  .bento-card .bento-visual {
-    min-height: 0;
-  }
+  .bento-card--lasertag .bento-visual { aspect-ratio: 4 / 5; }
 }
 
 @media (max-width: 640px) {
   .bento-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    --card-gap-y: 36px;
+    --meta-gap: 16px;
   }
 
   .bento-card--retermina,
   .bento-card--baam,
   .bento-card--lasertag,
+  .bento-card--dowey,
   .bento-card--plotboard,
-  .bento-card--nutriai,
-  .bento-card--dowey {
-    grid-column: span 1;
-    grid-row: span 1;
-  }
+  .bento-card--nutriai { grid-column: span 1; }
 
-  /* phone-shaped card keeps its portrait bezel; everything else follows the
-     shape of the media it holds so nothing is cropped at the sides */
-  .bento-card--retermina .bento-visual {
-    aspect-ratio: 16 / 10;
-  }
-
-  .bento-card--dowey .bento-visual,
-  .bento-card--lasertag .bento-visual {
-    aspect-ratio: 16 / 9;
-  }
-
-  .bento-card--baam .bento-visual {
-    aspect-ratio: 4 / 5;
-  }
-
-  .bento-card .bento-visual {
-    min-height: 0;
-  }
-
+  /* both phone cards keep the same portrait box */
   .phone-frame {
     max-width: 220px;
   }
 
-  .project-meta {
-    padding-right: 72px;
+  .project-links {
+    margin: -12px -12px 0 0;
+  }
+
+  .project-links a {
+    padding: 12px;
   }
 }
 

@@ -93,9 +93,17 @@
   <img id="universal-hover-img" src="" alt="Link preview">
 </div>
 
-<section class="projects" id="projects">
-  <div class="section-status">
-    <span class="status-blob" aria-hidden="true"></span>
+<section class="projects" id="projects" aria-labelledby="projectsHeading">
+  <h2 class="visually-hidden" id="projectsHeading">Projects</h2>
+
+  <!-- shared icons, referenced with <use> by every card -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+  </svg>
+
+  <div class="section-status" aria-hidden="true">
+    <span class="status-blob"></span>
     <span class="status-ticker" id="projectsTicker"></span>
   </div>
 
@@ -103,7 +111,7 @@
 
     <article class="bento-card bento-card--retermina">
       <div class="bento-visual bento-visual--mockup">
-        <div class="mockup-chrome">
+        <div class="mockup-chrome" aria-hidden="true">
           <span class="chrome-dot chrome-dot--red"></span>
           <span class="chrome-dot chrome-dot--yellow"></span>
           <span class="chrome-dot chrome-dot--green"></span>
@@ -114,23 +122,19 @@
             <span></span><span></span><span></span><span></span>
           </div>
           <div class="mockup-pane">
-            <img src="images/Retermina.webp" alt="Retermina" class="thumb-img" />
-            <video class="thumb-video" data-src="videos/reterminapromo.mp4" loop muted playsinline preload="none"></video>
+            <img src="images/Retermina.webp" alt="" class="thumb-img" />
+            <video class="thumb-video" data-src="videos/reterminapromo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
           </div>
         </div>
       </div>
       <div class="project-meta">
-        <div class="project-links">
-          <a href="https://github.com/matthewhamilton3141/Retermina" target="_blank" aria-label="GitHub">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-          <a href="https://retermina.com" target="_blank" aria-label="Live Demo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        </div>
         <p class="project-eyebrow">Dev Tools &mdash; 2026</p>
-        <h3 class="project-title">Retermina</h3>
+        <h3 class="project-title"><a class="project-link" href="https://retermina.com" target="_blank" rel="noopener">Retermina</a></h3>
         <p class="project-desc">a customizable terminal workspace on Tauri v2 &amp; Rust &mdash; native PTY shells, seven draggable panels (terminal, editor, explorer, live git diff, localhost tracker, preview, embedded Claude Code), plus Iris, a tokenless context-aware command bar. Fully local, no cloud or subscription.</p>
+        <div class="project-links">
+          <a href="https://github.com/matthewhamilton3141/Retermina" target="_blank" rel="noopener" aria-label="Retermina on GitHub"><svg><use href="#icon-github"/></svg></a>
+          <a href="https://retermina.com" target="_blank" rel="noopener" aria-label="Retermina live demo"><svg><use href="#icon-external"/></svg></a>
+        </div>
       </div>
     </article>
 
@@ -139,20 +143,18 @@
         <div class="phone-frame">
           <span class="phone-island" aria-hidden="true"></span>
           <div class="phone-screen">
-            <img src="images/baamthumb.webp" alt="BAAM" class="thumb-img" />
-            <video class="thumb-video" data-src="videos/baamimsg.mp4" loop muted playsinline preload="none"></video>
+            <img src="images/baamthumb.webp" alt="" class="thumb-img" />
+            <video class="thumb-video" data-src="videos/baamimsg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
           </div>
         </div>
       </div>
       <div class="project-meta">
-        <div class="project-links">
-          <a href="https://github.com/BansonVuong/BAAM" target="_blank" aria-label="GitHub">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-        </div>
         <p class="project-eyebrow">Social Betting &mdash; 2026</p>
-        <h3 class="project-title">BAAM</h3>
+        <h3 class="project-title"><a class="project-link" href="https://github.com/BansonVuong/BAAM" target="_blank" rel="noopener">BAAM</a></h3>
         <p class="project-desc">multi-surface social betting platform with an iMessage extension &mdash; Solana smart contracts for on-chain wagers, MongoDB backend.</p>
+        <div class="project-links">
+          <a href="https://github.com/BansonVuong/BAAM" target="_blank" rel="noopener" aria-label="BAAM on GitHub"><svg><use href="#icon-github"/></svg></a>
+        </div>
       </div>
     </article>
 
@@ -160,75 +162,65 @@
       <div class="bento-visual bento-visual--phone">
         <div class="phone-frame">
           <span class="phone-island" aria-hidden="true"></span>
-          <div class="phone-screen lasertag-sequence" data-sequence>
-            <video class="seq-video is-active" data-src="videos/lasertagnow_demo1.mp4" muted playsinline preload="none"></video>
-            <video class="seq-video" data-src="videos/lasertagnow_demo2.mp4" muted playsinline preload="none"></video>
+          <div class="phone-screen">
+            <img src="images/lasertagthumb.webp" alt="" class="thumb-img" />
+            <video class="thumb-video" data-src="videos/lasertagnow_demo1.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
           </div>
         </div>
       </div>
       <div class="project-meta">
-        <div class="project-links">
-          <a href="https://github.com/ConnorXTan/phonegame" target="_blank" aria-label="GitHub">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-        </div>
         <p class="project-eyebrow">Mobile Game &mdash; 2026</p>
-        <h3 class="project-title">Laser Tag Now!</h3>
+        <h3 class="project-title"><a class="project-link" href="https://github.com/ConnorXTan/phonegame" target="_blank" rel="noopener">Laser Tag Now!</a></h3>
         <p class="project-desc">an iOS app that turns iPhones into wireless laser tag blasters over Ultra-Wideband &mdash; Nearby Interaction for aiming, peer-to-peer Bonjour/TCP networking with zero backend, three classes with power-ups, and spectator killcams, built on ARKit &amp; Core Haptics.</p>
+        <div class="project-links">
+          <a href="https://github.com/ConnorXTan/phonegame" target="_blank" rel="noopener" aria-label="Laser Tag Now! on GitHub"><svg><use href="#icon-github"/></svg></a>
+        </div>
       </div>
     </article>
 
     <article class="bento-card bento-card--dowey">
       <div class="bento-visual">
-        <img src="images/doweythumb.webp" alt="Dowey" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/doweydemo1.mp4" loop muted playsinline preload="none"></video>
+        <img src="images/doweythumb.webp" alt="" class="thumb-img" />
+        <video class="thumb-video" data-src="videos/doweydemo1.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="project-meta">
-        <div class="project-links">
-          <a href="https://github.com/aarontran321/dowey" target="_blank" aria-label="GitHub">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-        </div>
         <p class="project-eyebrow">macOS App &mdash; 2026</p>
-        <h3 class="project-title">Dowey</h3>
+        <h3 class="project-title"><a class="project-link" href="https://github.com/aarontran321/dowey" target="_blank" rel="noopener">Dowey</a></h3>
         <p class="project-desc">a native macOS window snapper in Swift &mdash; hold the Globe key, flick the mouse and let go to snap any window to a half, a quarter or the full screen, or do it all from the keyboard with arrow shortcuts that also pick windows and push them across displays. Lives in the menu bar, uses no CPU at rest, and sends no telemetry.</p>
+        <div class="project-links">
+          <a href="https://github.com/aarontran321/dowey" target="_blank" rel="noopener" aria-label="Dowey on GitHub"><svg><use href="#icon-github"/></svg></a>
+        </div>
       </div>
     </article>
 
     <article class="bento-card bento-card--plotboard">
       <div class="bento-visual bento-visual--field">
-        <img src="images/plotboardthumb.webp" alt="Plotboard" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/plotboarddemo.mp4" loop muted playsinline preload="none"></video>
+        <img src="images/plotboardthumb.webp" alt="" class="thumb-img" />
+        <video class="thumb-video" data-src="videos/plotboarddemo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="project-meta">
-        <div class="project-links">
-          <a href="https://github.com/aarontran321/plotboard" target="_blank" aria-label="GitHub">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-          <a href="https://plotboard-one.vercel.app/" target="_blank" aria-label="Live Demo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        </div>
         <p class="project-eyebrow">Sports Tech &mdash; 2026</p>
-        <h3 class="project-title">Plotboard</h3>
+        <h3 class="project-title"><a class="project-link" href="https://plotboard-one.vercel.app/" target="_blank" rel="noopener">Plotboard</a></h3>
         <p class="project-desc">an interactive 2D American football playbook designer and play simulator &mdash; Next.js 16 (App Router) + TypeScript + Tailwind v4 with vanilla HTML5 Canvas rendering, a deterministic physics/AI engine, and Supabase integration.</p>
+        <div class="project-links">
+          <a href="https://github.com/aarontran321/plotboard" target="_blank" rel="noopener" aria-label="Plotboard on GitHub"><svg><use href="#icon-github"/></svg></a>
+          <a href="https://plotboard-one.vercel.app/" target="_blank" rel="noopener" aria-label="Plotboard live demo"><svg><use href="#icon-external"/></svg></a>
+        </div>
       </div>
     </article>
 
     <article class="bento-card bento-card--nutriai">
       <div class="bento-visual bento-visual--nutriai">
-        <img src="images/nutriaithumb.webp" alt="nutri.ai" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/nutriaidemo.mp4" loop muted playsinline preload="none"></video>
+        <img src="images/nutriaithumb.webp" alt="" class="thumb-img" />
+        <video class="thumb-video" data-src="videos/nutriaidemo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="project-meta">
-        <div class="project-links">
-          <a href="https://github.com/aarontran321/nutri.ai" target="_blank" aria-label="GitHub">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-        </div>
         <p class="project-eyebrow">Health Tech &mdash; 2026</p>
-        <h3 class="project-title">nutri.ai</h3>
+        <h3 class="project-title"><a class="project-link" href="https://github.com/aarontran321/nutri.ai" target="_blank" rel="noopener">nutri.ai</a></h3>
         <p class="project-desc">a pregnancy-aware food safety &amp; nutrition assistant on Next.js 16 &mdash; barcode, meal-photo &amp; screenshot scanning matched against the Open Food Facts API, with the Gemini API reasoning over a curated public-health source corpus (FDA, CDC, ACOG, NHS) to explain ingredient-level verdicts and cite its sources, plus a local consumption tracker with weekly pattern summaries.</p>
+        <div class="project-links">
+          <a href="https://github.com/aarontran321/nutri.ai" target="_blank" rel="noopener" aria-label="nutri.ai on GitHub"><svg><use href="#icon-github"/></svg></a>
+        </div>
       </div>
     </article>
 

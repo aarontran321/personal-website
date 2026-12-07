@@ -378,6 +378,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const conn = navigator.connection;
   if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
 
+  // Reduced motion: the still .webp under each video is the preview.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Fade a clip in only once its first frame is actually on screen.
+  // play() resolves as soon as playback starts, which can be before a
+  // freshly loaded clip has painted anything -- fading in then shows an
+  // empty box over the poster for a moment.
+  const reveal = (video) => {
+    if (video.classList.contains('playing')) return;
+    if ('requestVideoFrameCallback' in video) {
+      video.requestVideoFrameCallback(() => video.classList.add('playing'));
+    } else {
+      video.classList.add('playing');
+    }
+  };
+
   if (!('IntersectionObserver' in window)) {
     // no IO support: just play everything, no scroll-based gating
     videos.forEach(video => {
@@ -396,89 +412,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!video.src && video.dataset.src) {
           video.src = video.dataset.src;
         }
-        videoScrollGate.play(video, () => video.classList.add('playing'));
+        videoScrollGate.play(video, () => reveal(video));
       } else {
         videoScrollGate.pause(video);
-        video.classList.remove('playing');
       }
     });
   }, { threshold: 0.25 });
 
   videos.forEach(video => observer.observe(video));
-});
-
-// ==========================================================
-// PROJECT VIDEO SEQUENCE PLAYER (Laser Tag Now!)
-// Some cards hold multiple clips that should play back to back
-// (first clip first) instead of looping a single one. Clips
-// stack in the same box and cross-fade via the .is-active class
-// as each one ends; the whole sequence only plays while its
-// card is on screen, same gating as the single-clip autoplay.
-// ==========================================================
-document.addEventListener('DOMContentLoaded', () => {
-  const sequences = Array.from(document.querySelectorAll('[data-sequence]'));
-  if (sequences.length === 0) return;
-
-  const conn = navigator.connection;
-  if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-
-  sequences.forEach(container => {
-    const clips = Array.from(container.querySelectorAll('.seq-video'));
-    if (clips.length === 0) return;
-
-    let index = clips.findIndex(clip => clip.classList.contains('is-active'));
-    if (index < 0) index = 0;
-    let inView = false;
-
-    // `reset` starts the clip over (used when the sequence advances);
-    // omit it to just resume the current clip in place. Without this
-    // split, a stray IntersectionObserver re-fire while already in view
-    // (e.g. from a layout shift elsewhere on the page) would rewind the
-    // active clip to 0 every time, and it would never reach 'ended' —
-    // so the sequence looked stuck on the first clip forever.
-    function activateClip(i, reset) {
-      index = i;
-      clips.forEach((clip, ci) => clip.classList.toggle('is-active', ci === i));
-      const clip = clips[i];
-      if (!clip.src && clip.dataset.src) clip.src = clip.dataset.src;
-      if (reset) clip.currentTime = 0;
-      // drop the other clips from the gate, or a scroll ending would
-      // restart an already-finished clip behind the active one
-      clips.forEach((other, ci) => { if (ci !== i) videoScrollGate.pause(other); });
-      videoScrollGate.play(clip);
-    }
-
-    function pauseAll() {
-      clips.forEach(clip => videoScrollGate.pause(clip));
-    }
-
-    clips.forEach(clip => {
-      clip.addEventListener('ended', () => {
-        activateClip((index + 1) % clips.length, true);
-      });
-    });
-
-    if (!('IntersectionObserver' in window)) {
-      activateClip(index, true);
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          if (!inView) {
-            inView = true;
-            activateClip(index, false);
-          }
-        } else {
-          inView = false;
-          pauseAll();
-        }
-      });
-    }, { threshold: 0.25 });
-
-    observer.observe(container);
-  });
 });
 
 // ==========================================================
@@ -559,26 +500,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Reduced motion: hold the first phrase instead of typing forever.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    ticker.textContent = words[0];
+    return;
+  }
+
   tick();
-});
-
-// ==========================================================
-// PROJECT CARD CLICK-THROUGH
-// Clicking anywhere on a project card opens its Live Demo link if
-// it has one, else its GitHub link, else nothing. Only cards with
-// a destination get the pointer cursor / hover overlay treatment.
-// ==========================================================
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.bento-card').forEach((card) => {
-    const demoLink = card.querySelector('a[aria-label="Live Demo"]');
-    const githubLink = card.querySelector('a[aria-label="GitHub"]');
-    const target = demoLink || githubLink;
-    if (!target) return;
-
-    card.classList.add('bento-card--clickable');
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return; // the card's own links keep their own destinations
-      window.open(target.href, '_blank', 'noopener');
-    });
-  });
 });
