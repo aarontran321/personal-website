@@ -1046,9 +1046,9 @@ section.projects {
 .bento-card--retermina { grid-column: span 8; grid-row: span 2; }
 .bento-card--baam      { grid-column: span 4; grid-row: span 2; }
 .bento-card--plotboard { grid-column: 1 / 7; grid-row: span 1; }
-.bento-card--nutriai   { grid-column: span 6; grid-row: span 1; }
+.bento-card--dowey     { grid-column: span 6; grid-row: span 1; }
 .bento-card--lasertag  { grid-column: span 6; grid-row: span 1; }
-.bento-card--marrymap  { grid-column: 7 / 13; grid-row: span 1; }
+.bento-card--nutriai   { grid-column: 7 / 13; grid-row: span 1; }
 
 /* --- cards with a redirect target (live demo or GitHub) --- */
 .bento-card--clickable {
@@ -1097,12 +1097,12 @@ section.projects {
   min-height: 420px;
 }
 
-.bento-card--nutriai .bento-visual {
+.bento-card--dowey .bento-visual {
   aspect-ratio: 16 / 9;
   min-height: 340px;
 }
 
-/* --- Laser Tag Now!: pairs with nutri.ai above the trailing projects --- */
+/* --- Laser Tag Now!: pairs with Dowey above the trailing projects --- */
 .bento-card--lasertag .bento-visual {
   aspect-ratio: 4 / 3;
   min-height: 220px;
@@ -1110,9 +1110,9 @@ section.projects {
 
 /* Keep the final row's landscape previews aligned above their descriptions. */
 .bento-card--plotboard .bento-visual,
-.bento-card--marrymap .bento-visual {
+.bento-card--nutriai .bento-visual {
   flex: none;
-  aspect-ratio: 1600 / 819;
+  aspect-ratio: 1280 / 726;
   min-height: 0;
 }
 
@@ -1286,14 +1286,6 @@ section.projects {
   transform: none;
 }
 
-/* --- Marrymap: solid rose field with a heart/match glyph --- */
-.bento-visual--marrymap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #db2777;
-}
-
 /* --- nutri.ai: solid coral field behind the app screen recording --- */
 .bento-visual--nutriai {
   display: flex;
@@ -1369,7 +1361,7 @@ section.projects {
   }
 
   .bento-card--retermina,
-  .bento-card--nutriai {
+  .bento-card--dowey {
     grid-column: span 2;
     grid-row: span 1;
   }
@@ -1395,7 +1387,7 @@ section.projects {
     aspect-ratio: 4 / 5;
   }
 
-  .bento-card--marrymap {
+  .bento-card--nutriai {
     grid-column: 2 / 3;
     grid-row: span 1;
   }
@@ -1418,8 +1410,8 @@ section.projects {
   .bento-card--baam,
   .bento-card--lasertag,
   .bento-card--plotboard,
-  .bento-card--marrymap,
-  .bento-card--nutriai {
+  .bento-card--nutriai,
+  .bento-card--dowey {
     grid-column: span 1;
     grid-row: span 1;
   }
@@ -1430,7 +1422,7 @@ section.projects {
     aspect-ratio: 16 / 10;
   }
 
-  .bento-card--nutriai .bento-visual,
+  .bento-card--dowey .bento-visual,
   .bento-card--lasertag .bento-visual {
     aspect-ratio: 16 / 9;
   }
