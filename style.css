@@ -1012,8 +1012,8 @@ h2 {
 /* ==========================================
    PROJECTS — ASYMMETRIC BENTO GRID
    12 columns on desktop, three rows:
-     Retermina (8) + BAAM (4)         -- hero row
-     Laser Tag Now! (6) + Dowey (6)
+     Dowey (8) + Laser Tag Now! (4)   -- hero row
+     BAAM (6) + Retermina (6)
      Plotboard (6) + nutri.ai (6)
    Each card spans two grid rows (preview, text) and shares them with
    its neighbour through subgrid. Every preview in a row therefore ends
@@ -1071,10 +1071,10 @@ section.projects {
   transform: translateY(-5px);
 }
 
-.bento-card--retermina { grid-column: span 8; }
-.bento-card--baam      { grid-column: span 4; }
-.bento-card--lasertag,
-.bento-card--dowey,
+.bento-card--dowey     { grid-column: span 8; }
+.bento-card--lasertag  { grid-column: span 4; }
+.bento-card--baam,
+.bento-card--retermina,
 .bento-card--plotboard,
 .bento-card--nutriai   { grid-column: span 6; }
 
@@ -1097,11 +1097,12 @@ section.projects {
 
 /* Ratios match the media each card holds, so object-fit: cover trims
    at most a sliver. Paired cards share a ratio so neither gets stretched
-   into a shape that crops the other's recording. */
-.bento-card--retermina .bento-visual { aspect-ratio: 16 / 10; }
-.bento-card--baam .bento-visual      { aspect-ratio: 4 / 5; }
-.bento-card--lasertag .bento-visual,
+   into a shape that crops the other's recording. In the hero row Laser
+   Tag is half Dowey's width, so half its ratio gives the same height. */
 .bento-card--dowey .bento-visual     { aspect-ratio: 16 / 9; }
+.bento-card--lasertag .bento-visual  { aspect-ratio: 8 / 9; }
+.bento-card--baam .bento-visual,
+.bento-card--retermina .bento-visual { aspect-ratio: 16 / 9; }
 .bento-card--plotboard .bento-visual,
 .bento-card--nutriai .bento-visual   { aspect-ratio: 1280 / 726; }
 
@@ -1385,7 +1386,8 @@ section.projects {
   .bento-card--plotboard,
   .bento-card--nutriai { grid-column: span 1; }
 
-  .bento-card--lasertag .bento-visual { aspect-ratio: 4 / 5; }
+  .bento-card--lasertag .bento-visual,
+  .bento-card--baam .bento-visual { aspect-ratio: 4 / 5; }
 }
 
 @media (max-width: 640px) {
