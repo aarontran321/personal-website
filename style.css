@@ -34,6 +34,11 @@
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* One design pixel. The layout is drawn at a root size of 18.4px (1.15rem);
+     sizes written as calc(N * var(--px)) are N px there and shrink or grow
+     together with the rem-based type whenever the root size changes. */
+  --px: calc(1rem / 18.4);
 }
 
 /* ==========================================
@@ -63,6 +68,18 @@ html, body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Desktop: scale the whole design to the window. It is drawn for 1800x1000;
+   smaller windows get a proportionally smaller root size, down to 80% at
+   1440x800 (laptops), where it stops so text stays readable. The limits are
+   in rem, so the visitor's own font-size setting still counts, and zooming in
+   still enlarges the page. Must stay above the 1024px breakpoint: phones and
+   tablets keep the full size. */
+@media (min-width: 1025px) {
+  html {
+    font-size: clamp(0.92rem, min(1.0222vw, 1.84vh), 1.15rem);
+  }
+}
+
 /* ==========================================
    3. HERO SECTION
    ========================================== */
@@ -73,8 +90,9 @@ html, body {
   display: flex;
   align-items: center;
   background: var(--bg-color);
-  padding: 140px 80px 120px;
-  gap: 60px;
+  /* top padding gives way first on short windows, so the list still fits */
+  padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) calc(80 * var(--px)) calc(120 * var(--px));
+  gap: calc(60 * var(--px));
 }
 
 .koi-canvas {
@@ -257,10 +275,10 @@ html, body {
 .hero-meta {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 32px;
+  gap: calc(14 * var(--px));
+  margin-top: calc(32 * var(--px));
   width: 100%;
-  max-width: 680px;
+  max-width: calc(680 * var(--px));
 }
 
 .edu-line {
@@ -278,13 +296,13 @@ html, body {
 .intern-card {
   width: fit-content;
   border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 10px 16px;
+  border-radius: calc(10 * var(--px));
+  padding: calc(10 * var(--px)) calc(16 * var(--px));
   background: color-mix(in srgb, var(--card-bg) 70%, transparent);
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16px;
+  gap: calc(16 * var(--px));
 }
 
 .intern-info {
@@ -294,8 +312,8 @@ html, body {
 }
 
 .intern-logo {
-  width: 38px;
-  height: 38px;
+  width: calc(38 * var(--px));
+  height: calc(38 * var(--px));
   object-fit: contain;
   flex-shrink: 0;
   border-radius: 4px;
@@ -304,7 +322,7 @@ html, body {
 .intern-top {
   display: flex;
   align-items: baseline;
-  gap: 24px;
+  gap: calc(24 * var(--px));
 }
 
 .intern-company {
@@ -386,11 +404,11 @@ html, body {
   position: absolute;
   bottom: 130%;
   left: 50%;
-  width: 210px;
-  height: 120px;
+  width: calc(210 * var(--px));
+  height: calc(120 * var(--px));
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--px));
   overflow: hidden;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   pointer-events: none;
@@ -417,10 +435,10 @@ html, body {
 
 .hero-bullets {
   list-style: none;
-  margin-top: 6px;
+  margin-top: calc(6 * var(--px));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(8 * var(--px));
 }
 
 .hero-bullets li {
@@ -433,7 +451,7 @@ html, body {
 
 .hero-bullets li.bullet-section {
   padding-left: 0;
-  margin-top: 14px;
+  margin-top: calc(14 * var(--px));
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
@@ -443,7 +461,7 @@ html, body {
 }
 
 .hero-bullets li.bullet-section:first-child {
-  margin-top: 8px;
+  margin-top: calc(8 * var(--px));
 }
 
 .hero-bullets li.bullet-section + li {
@@ -535,8 +553,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  padding: 18px 40px;
+  gap: calc(32 * var(--px));
+  padding: calc(18 * var(--px)) calc(40 * var(--px));
   border-bottom: 1px solid var(--card-border);
   background: var(--nav-bg);
   backdrop-filter: blur(10px);
@@ -555,12 +573,12 @@ html, body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: calc(28 * var(--px));
 }
 
 .site-nav-link {
   position: relative;
-  padding-left: 14px;
+  padding-left: calc(14 * var(--px));
   font-size: 0.85rem;
   font-weight: 400;
   letter-spacing: 0.3px;
@@ -581,8 +599,8 @@ html, body {
   position: absolute;
   top: 50%;
   left: 0;
-  width: 5px;
-  height: 5px;
+  width: calc(5 * var(--px));
+  height: calc(5 * var(--px));
   border-radius: 50%;
   background: #60a5fa;
   transform: translateY(-50%);
@@ -662,17 +680,17 @@ html, body {
    6. CONTENT SECTIONS
    ========================================== */
 section:not(.hero) {
-  padding: 120px 24px;
-  max-width: 960px;
+  padding: calc(120 * var(--px)) calc(24 * var(--px));
+  max-width: calc(960 * var(--px));
   margin: 0 auto;
 }
 
 h2 {
   font-size: 2.6rem;
-  margin-bottom: 36px;
+  margin-bottom: calc(36 * var(--px));
   border-bottom: 2px solid var(--card-border);
-  padding-bottom: 12px;
-  letter-spacing: 1px;
+  padding-bottom: calc(12 * var(--px));
+  letter-spacing: calc(1 * var(--px));
 }
 
 /* ==========================================
@@ -682,25 +700,25 @@ h2 {
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 48px;
+  bottom: calc(48 * var(--px));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: calc(14 * var(--px));
 }
 
 .scroll-text {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 1rem;
-  letter-spacing: 1px;
+  letter-spacing: calc(1 * var(--px));
   color: var(--school-color);
 }
 
 .scroll-chevron {
-  width: 20px;
-  height: 20px;
+  width: calc(20 * var(--px));
+  height: calc(20 * var(--px));
   color: var(--school-color);
   animation: scroll-bounce 1.8s ease-in-out infinite;
 }
@@ -724,16 +742,16 @@ h2 {
    nudge the grid below (which is what caused the up/down jitter). */
 .section-status {
   position: absolute;
-  top: 140px;
-  left: clamp(32px, 6vw, 96px);
+  top: calc(140 * var(--px));
+  left: clamp(calc(32 * var(--px)), 6vw, calc(96 * var(--px)));
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(10 * var(--px));
 }
 
 .status-blob {
-  width: 14px;
-  height: 14px;
+  width: calc(14 * var(--px));
+  height: calc(14 * var(--px));
   flex-shrink: 0;
   border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
   background: #60a5fa;
@@ -759,7 +777,7 @@ h2 {
   color: var(--text-color);
   letter-spacing: 0.3px;
   display: inline-block;
-  min-width: 170px;
+  min-width: calc(170 * var(--px));
   height: 1.3em; /* prevents the box collapsing to 0 when text is momentarily empty between words, which was making it jump vertically */
   line-height: 1.3em;
   white-space: nowrap;
@@ -780,7 +798,7 @@ h2 {
 }
 
 .card h3 {
-  margin-bottom: 14px;
+  margin-bottom: calc(14 * var(--px));
   font-size: 1.5rem;
 }
 
@@ -801,7 +819,7 @@ h2 {
 
 .link-buttons {
   display: flex;
-  gap: 16px;
+  gap: calc(16 * var(--px));
   flex-wrap: wrap;
 }
 
@@ -809,8 +827,8 @@ h2 {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   color: var(--text-color);
-  padding: 16px 32px;
-  border-radius: 8px;
+  padding: calc(16 * var(--px)) calc(32 * var(--px));
+  border-radius: calc(8 * var(--px));
   text-decoration: none;
   font-weight: 600;
   transition: all 0.2s;
@@ -821,8 +839,8 @@ h2 {
 }
 
 section:not(.hero) {
-  padding: 60px 24px;
-  max-width: 960px;
+  padding: calc(60 * var(--px)) calc(24 * var(--px));
+  max-width: calc(960 * var(--px));
   margin: 0 auto;
 }
 
@@ -1000,10 +1018,10 @@ section.about-hero {
 
 h2 {
   font-size: 1.4rem;
-  margin-bottom: 36px;
+  margin-bottom: calc(36 * var(--px));
   border-bottom: 2px solid var(--card-border);
-  padding-bottom: 12px;
-  letter-spacing: 2px;
+  padding-bottom: calc(12 * var(--px));
+  letter-spacing: calc(2 * var(--px));
   font-weight: 400;
   text-transform: lowercase;
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
@@ -1023,9 +1041,9 @@ h2 {
    ========================================== */
 section.projects {
   position: relative;
-  max-width: clamp(1780px, 92vw, 2400px);
+  max-width: clamp(calc(1780 * var(--px)), 92vw, calc(2400 * var(--px)));
   margin: 0 auto;
-  padding: 140px clamp(32px, 6vw, 96px) 180px;
+  padding: calc(140 * var(--px)) clamp(calc(32 * var(--px)), 6vw, calc(96 * var(--px))) calc(180 * var(--px));
 }
 
 .visually-hidden {
@@ -1048,13 +1066,13 @@ section.projects {
 }
 
 .bento-grid {
-  --card-gap-y: 56px;   /* between one row of cards and the next */
-  --meta-gap: 20px;     /* between a card's preview and its text */
+  --card-gap-y: calc(56 * var(--px));   /* between one row of cards and the next */
+  --meta-gap: calc(20 * var(--px));     /* between a card's preview and its text */
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  column-gap: 24px;
+  column-gap: calc(24 * var(--px));
   row-gap: var(--card-gap-y);
-  margin-top: 36px; /* reserves the space .section-status occupies out of flow */
+  margin-top: calc(36 * var(--px)); /* reserves the space .section-status occupies out of flow */
 }
 
 .bento-card {
@@ -1084,7 +1102,7 @@ section.projects {
   /* grid items with an aspect-ratio default to `start`; stretch them so
      the shorter preview in a row grows to match the taller one */
   align-self: stretch;
-  border-radius: 16px;
+  border-radius: calc(16 * var(--px));
   overflow: hidden;
   border: 1px solid var(--card-border);
   background: var(--card-bg);
@@ -1142,16 +1160,16 @@ section.projects {
 .mockup-chrome {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(6 * var(--px));
   flex-shrink: 0;
-  padding: 11px 14px;
+  padding: calc(11 * var(--px)) calc(14 * var(--px));
   background: color-mix(in srgb, var(--card-bg) 82%, var(--text-color) 18%);
   border-bottom: 1px solid var(--card-border);
 }
 
 .chrome-dot {
-  width: 8px;
-  height: 8px;
+  width: calc(8 * var(--px));
+  height: calc(8 * var(--px));
   border-radius: 50%;
 }
 
@@ -1160,7 +1178,7 @@ section.projects {
 .chrome-dot--green { background: #68d391; }
 
 .chrome-tab {
-  margin-left: 8px;
+  margin-left: calc(8 * var(--px));
   font-size: 0.68rem;
   letter-spacing: 0.3px;
   color: var(--school-color);
@@ -1175,19 +1193,19 @@ section.projects {
 
 .mockup-sidebar {
   flex-shrink: 0;
-  width: 32px;
+  width: calc(32 * var(--px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding-top: 14px;
+  gap: calc(10 * var(--px));
+  padding-top: calc(14 * var(--px));
   background: var(--card-bg);
   border-right: 1px solid var(--card-border);
 }
 
 .mockup-sidebar span {
-  width: 13px;
-  height: 13px;
+  width: calc(13 * var(--px));
+  height: calc(13 * var(--px));
   border-radius: 4px;
   background: var(--card-border);
 }
@@ -1214,19 +1232,19 @@ section.projects {
   transform: translateX(-50%);
   aspect-ratio: 9 / 19.5;
   background: #0c0c0e;
-  border-radius: 30px;
-  padding: 7px;
+  border-radius: calc(30 * var(--px));
+  padding: calc(7 * var(--px));
   box-shadow: 0 24px 44px -16px rgba(15, 23, 42, 0.4);
 }
 
 .phone-island {
   position: absolute;
-  top: 13px;
+  top: calc(13 * var(--px));
   left: 50%;
   transform: translateX(-50%);
   width: 36%;
-  height: 15px;
-  border-radius: 12px;
+  height: calc(15 * var(--px));
+  border-radius: calc(12 * var(--px));
   background: #0c0c0e;
   z-index: 2;
 }
@@ -1235,7 +1253,7 @@ section.projects {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 23px;
+  border-radius: calc(23 * var(--px));
   overflow: hidden;
   background: #000;
 }
@@ -1257,8 +1275,8 @@ section.projects {
 .project-meta {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 16px;
-  row-gap: 7px;
+  column-gap: calc(16 * var(--px));
+  row-gap: calc(7 * var(--px));
   align-content: start;
 }
 
@@ -1275,13 +1293,13 @@ section.projects {
   position: relative;
   z-index: 1; /* above the stretched title link */
   display: flex;
-  margin: -10px -10px 0 0;
+  margin: calc(-10 * var(--px)) calc(-10 * var(--px)) 0 0;
 }
 
 .project-links a {
   position: relative;
-  padding: 10px;
-  border-radius: 10px;
+  padding: calc(10 * var(--px));
+  border-radius: calc(10 * var(--px));
   color: var(--btn-icon-color);
   display: inline-flex;
   align-items: center;
@@ -1289,8 +1307,8 @@ section.projects {
 }
 
 .project-links a svg {
-  width: 19px;
-  height: 19px;
+  width: calc(19 * var(--px));
+  height: calc(19 * var(--px));
   display: block;
 }
 
@@ -1307,7 +1325,7 @@ section.projects {
 .project-eyebrow {
   font-size: 0.62rem;
   font-weight: 300;
-  letter-spacing: 2.2px;
+  letter-spacing: calc(2.2 * var(--px));
   text-transform: uppercase;
   color: var(--school-color);
 }
@@ -1333,7 +1351,7 @@ section.projects {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: calc(16 * var(--px));
 }
 
 .project-link:focus-visible {
@@ -1432,8 +1450,8 @@ section.projects {
      in FooterScene.jsx = 2.61 / 3.75). The text layer (.footer-inner,
      z-index 1) always draws on top of the strip, so the bottom padding only
      needs to cover part of the character -- the rest can tuck behind. */
-  --footer-scene-h: clamp(85px, 8vw, 140px);
-  --footer-char-clearance: calc(var(--footer-scene-h) * 0.7 + 24px);
+  --footer-scene-h: clamp(calc(85 * var(--px)), 8vw, calc(140 * var(--px)));
+  --footer-char-clearance: calc(var(--footer-scene-h) * 0.7 + 24 * var(--px));
   position: relative;
   overflow: hidden;
   background: #19191b;
@@ -1443,7 +1461,7 @@ section.projects {
 .footer-inner {
   max-width: none;
   margin: 0 auto;
-  padding: 12px clamp(18px, 3.15vw, 50.4px) var(--footer-char-clearance) clamp(12.6px, 1.62vw, 21.6px);
+  padding: calc(12 * var(--px)) clamp(calc(18 * var(--px)), 3.15vw, calc(50.4 * var(--px))) var(--footer-char-clearance) clamp(calc(12.6 * var(--px)), 1.62vw, calc(21.6 * var(--px)));
   position: relative;
   z-index: 1;
   /* the 3D character strip sits underneath this layer — clicks must fall
@@ -1480,11 +1498,11 @@ section.projects {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 36px;
+  gap: calc(36 * var(--px));
   /* nudges the sign-off row down a touch without touching
      .footer-inner's padding, so the reserved empty space
      below (min-height / padding-bottom) stays untouched */
-  margin-top: 10px;
+  margin-top: calc(10 * var(--px));
 }
 
 .footer-sign-off {
@@ -1510,14 +1528,14 @@ section.projects {
 }
 
 .footer-subtext {
-  margin-top: 7.2px;
+  margin-top: calc(7.2 * var(--px));
   font-size: 0.84rem;
   color: #71717a;
   letter-spacing: 0.2px;
 }
 
 .footer-subtext-divider {
-  margin: 0 7.2px;
+  margin: 0 calc(7.2 * var(--px));
   color: #454549;
 }
 
@@ -1525,13 +1543,13 @@ section.projects {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 21.6px;
+  gap: calc(21.6 * var(--px));
 }
 
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 19.8px;
+  gap: calc(19.8 * var(--px));
 }
 
 .footer-nav a {
@@ -1549,11 +1567,11 @@ section.projects {
 .footer-email-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7.2px;
+  gap: calc(7.2 * var(--px));
   background: transparent;
   border: 1px solid #333338;
-  border-radius: 5.4px;
-  padding: 5.4px 10.8px;
+  border-radius: calc(5.4 * var(--px));
+  padding: calc(5.4 * var(--px)) calc(10.8 * var(--px));
   color: #a1a1aa;
   font-size: 0.86rem;
   font-family: inherit;
@@ -1567,8 +1585,8 @@ section.projects {
 }
 
 .footer-email-icon {
-  width: 10.8px;
-  height: 10.8px;
+  width: calc(10.8 * var(--px));
+  height: calc(10.8 * var(--px));
   flex-shrink: 0;
 }
 
@@ -1589,8 +1607,8 @@ section.projects {
   font-weight: 600;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: calc(6 * var(--px)) calc(10 * var(--px));
+  border-radius: calc(6 * var(--px));
   white-space: nowrap;
   pointer-events: none;
   z-index: 3000;
@@ -1656,7 +1674,7 @@ section.gallery-section {
   /* 40px matches .site-header's own left inset, so the heading sits on the
      same edge-anchored grid line as the nav/logo above it instead of at an
      unrelated width-relative offset. */
-  padding: 3.5rem 40px 1.25rem;
+  padding: 3.5rem calc(40 * var(--px)) 1.25rem;
   text-align: left;
 }
 
@@ -1715,7 +1733,7 @@ section.gallery-section {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: calc(10 * var(--px));
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -1776,12 +1794,12 @@ section.gallery-section {
 
 .gallery-indicator {
   flex: 0 0 auto;
-  padding: 16px 0;
+  padding: calc(16 * var(--px)) 0;
   text-align: center;
   color: var(--school-color);
   font-family: var(--font-mono);
   font-size: 0.62rem;
-  letter-spacing: 1.4px;
+  letter-spacing: calc(1.4 * var(--px));
   user-select: none;
 }
 

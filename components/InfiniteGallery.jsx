@@ -66,6 +66,15 @@ const TILE_MULT_H = 1.22;
 const MAX_TILE_W = 1865;
 const MAX_TILE_H = 1320;
 
+// Root font size (px) the card and tile sizes above were tuned at. style.css
+// shrinks the root on smaller desktop windows; scaling by the same ratio keeps
+// the photos in proportion with the rest of the page.
+const DESIGN_ROOT_PX = 18.4;
+
+function getPageScale() {
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) / DESIGN_ROOT_PX || 1;
+}
+
 // Passive cursor parallax baseline (multiplied per-card by GROUP_FACTORS
 // above). Sized so that even the fastest group's max offset stays well
 // inside the jitter margins between neighboring photos.
@@ -119,7 +128,7 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-function GalleryCard({ item, index, tileW, tileH, parallaxX, parallaxY }) {
+function GalleryCard({ item, index, scale, tileW, tileH, parallaxX, parallaxY }) {
   const size = ASPECT_SIZE[item.aspect];
   const factor = GROUP_FACTORS[item.group];
   const px = useTransform(parallaxX, (v) => v * factor);
@@ -148,12 +157,12 @@ function GalleryCard({ item, index, tileW, tileH, parallaxX, parallaxY }) {
   return (
     <motion.figure
       className="gallery-card"
-      style={{ left: item.fx * tileW, top: item.fy * tileH, width: size.w, x: px, y: py }}
+      style={{ left: item.fx * tileW, top: item.fy * tileH, width: size.w * scale, x: px, y: py }}
     >
       <div
         ref={frameRef}
         className="gallery-card-frame"
-        style={{ height: size.h }}
+        style={{ height: size.h * scale }}
         data-gallery-index={index}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
@@ -382,16 +391,23 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
 
 export default function InfiniteGallery() {
   const containerRef = useRef(null);
-  const [tile, setTile] = useState({ w: MIN_TILE_W, h: MIN_TILE_H });
+  const [tile, setTile] = useState({ w: MIN_TILE_W, h: MIN_TILE_H, scale: 1 });
 
   useEffect(() => {
     function recalc() {
       const el = containerRef.current;
       const w = el ? el.clientWidth : window.innerWidth;
       const h = el ? el.clientHeight : window.innerHeight;
+      const scale = getPageScale();
       setTile({
-        w: clamp(Math.round(w * TILE_MULT_W), MIN_TILE_W, MAX_TILE_W),
-        h: clamp(Math.round(h * TILE_MULT_H), MIN_TILE_H, MAX_TILE_H),
+        // never under half the container, or the 3x3 copies stop covering it
+        // on very wide, short windows
+        w: Math.max(
+          clamp(Math.round(w * TILE_MULT_W), MIN_TILE_W * scale, MAX_TILE_W * scale),
+          Math.ceil(w / 2)
+        ),
+        h: clamp(Math.round(h * TILE_MULT_H), MIN_TILE_H * scale, MAX_TILE_H * scale),
+        scale,
       });
     }
     recalc();
@@ -586,8 +602,8 @@ export default function InfiniteGallery() {
     const rect = el.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    parallaxTargetX.set(-nx * BASE_PARALLAX * 2);
-    parallaxTargetY.set(-ny * BASE_PARALLAX * 2);
+    parallaxTargetX.set(-nx * BASE_PARALLAX * tile.scale * 2);
+    parallaxTargetY.set(-ny * BASE_PARALLAX * tile.scale * 2);
   };
 
   const handleMouseLeave = () => {
@@ -633,6 +649,7 @@ export default function InfiniteGallery() {
                     key={item.id}
                     item={item}
                     index={idx}
+                    scale={tile.scale}
                     tileW={tile.w}
                     tileH={tile.h}
                     parallaxX={parallaxX}
