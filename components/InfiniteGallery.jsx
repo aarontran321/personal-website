@@ -1,84 +1,115 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
-// One repeating "tile" of scattered photos, packed onto a loose 4x3 grid and
-// jittered off-axis so it reads as randomly staggered rather than a rigid
-// gallery. fx/fy are fractions (0-1) of the tile's own width/height, so the
-// layout stays proportional as the tile is resized to the viewport.
+// One repeating strip of photos: six columns of two, one tall and one wide in
+// each. Columns alternate which comes first, so the rows interlock while every
+// column ends up the same height (4/3 + 2/3). Photos appear in their column in
+// the order listed here.
 //
-// `group` clusters 2-4 spatially-adjacent photos (roughly one column each)
-// so they share one GROUP_FACTORS entry: photos in the same group always
-// move together (never overlap each other), while different groups drift at
-// slightly different speeds under cursor parallax for a layered feel. The
-// factor spread is kept narrow enough that even the fastest and slowest
-// groups never drift far enough to overlap a neighboring photo — see
-// GROUP_FACTORS/BASE_PARALLAX below.
-// `src` files live in public/images/gallery/ — drop a file in with the
-// matching name (jpg/png/etc, just update the extension here if needed) and
-// it's picked up automatically, no other wiring required. `title` is derived
-// from each file's name.
+// The strip only moves sideways and is always exactly as tall as its photos
+// and captions, so no window size, zoom level or drag can cut one off.
+//
+// Each photo has two files with the same name: public/images/gallery/ holds a
+// small one (640px on its long side) and gallery/large/ a big one (up to
+// 1600px) for the viewer, sharp screens and big windows. `w` and `h` are the
+// large file's size.
 const GALLERY_ITEMS = [
-  { id: "canoe", title: "Canoe", aspect: "vertical", src: "canoe.jpg", fx: 0.105, fy: 0.197, group: "a" },
-  { id: "beachwithfriends", title: "Beach With Friends", aspect: "wide", src: "beachwithfriends.jpg", fx: 0.165, fy: 0.52, group: "a" },
-  { id: "citynight", title: "City Night", aspect: "vertical", src: "citynight.jpg", fx: 0.145, fy: 0.863, group: "a" },
-  { id: "firsthackathon", title: "First Hackathon", aspect: "wide", src: "firsthackathon.jpg", fx: 0.405, fy: 0.147, group: "b" },
-  { id: "fishing", title: "Fishing", aspect: "vertical", src: "fishing.jpg", fx: 0.39, fy: 0.46, group: "b" },
-  { id: "gamenight", title: "Game Night", aspect: "wide", src: "gamenight.jpg", fx: 0.345, fy: 0.803, group: "b" },
-  { id: "movienight", title: "Movie Night", aspect: "vertical", src: "movienight.jpg", fx: 0.615, fy: 0.207, group: "c" },
-  { id: "poolparty", title: "Pool Party", aspect: "wide", src: "poolparty.jpg", fx: 0.655, fy: 0.53, group: "c" },
-  { id: "pokemonripnight", title: "Pokemon Rip Night", aspect: "vertical", src: "pokemonripnight.jpg", fx: 0.665, fy: 0.853, group: "c" },
-  { id: "studentcouncil", title: "Student Council", aspect: "wide", src: "studentcouncil.jpg", fx: 0.895, fy: 0.137, group: "d" },
-  { id: "sleephackathon", title: "Hackathon Sleep Situation", aspect: "vertical", src: "sleephackathon.jpg", fx: 0.87, fy: 0.48, group: "d" },
-  { id: "firstatcursor", title: "1st @ Cursor Toronto Hackathon", aspect: "wide", src: "firstatcursor.jpg", fx: 0.88, fy: 0.84, group: "d" },
+  { id: "canoe", title: "Canoe", aspect: "vertical", src: "canoe.jpg", w: 1200, h: 1600, column: 0 },
+  { id: "beachwithfriends", title: "Beach With Friends", aspect: "wide", src: "beachwithfriends.jpg", w: 1600, h: 1050, column: 0 },
+  { id: "firsthackathon", title: "First Hackathon", aspect: "wide", src: "firsthackathon.jpg", w: 1600, h: 1066, column: 1 },
+  { id: "fishing", title: "Fishing", aspect: "vertical", src: "fishing.jpg", w: 1170, h: 1549, column: 1 },
+  { id: "movienight", title: "Movie Night", aspect: "vertical", src: "movienight.jpg", w: 1200, h: 1600, column: 2 },
+  { id: "poolparty", title: "Pool Party", aspect: "wide", src: "poolparty.jpg", w: 1600, h: 1200, column: 2 },
+  { id: "studentcouncil", title: "Student Council", aspect: "wide", src: "studentcouncil.jpg", w: 1600, h: 1066, column: 3 },
+  { id: "sleephackathon", title: "Hackathon Sleep Situation", aspect: "vertical", src: "sleephackathon.jpg", w: 1200, h: 1600, column: 3 },
+  { id: "citynight", title: "City Night", aspect: "vertical", src: "citynight.jpg", w: 1200, h: 1600, column: 4 },
+  { id: "firstatcursor", title: "1st @ Cursor Toronto Hackathon", aspect: "wide", src: "firstatcursor.jpg", w: 900, h: 600, column: 4 },
+  { id: "gamenight", title: "Game Night", aspect: "wide", src: "gamenight.jpg", w: 1600, h: 1200, column: 5 },
+  { id: "pokemonripnight", title: "Pokemon Rip Night", aspect: "vertical", src: "pokemonripnight.jpg", w: 1200, h: 1600, column: 5 },
 ];
 
-// Narrow spread (0.8x-1.35x) so the fastest and slowest groups never drift
-// far enough apart to overlap — wide enough to read as distinct depth layers.
-const GROUP_FACTORS = { a: 0.8, b: 1.0, c: 1.15, d: 1.35 };
+const SMALL_LONG_SIDE = 640;
 
-// Sizes bumped ~18% over the previous pass, aspect ratios preserved.
-const ASPECT_SIZE = {
-  square: { w: 225, h: 225 },
-  wide: { w: 270, h: 200 },
-  vertical: { w: 200, h: 285 },
-};
+// Lets the browser pick the smaller file that is still sharp at `width` px.
+function photoSources(item, width) {
+  const smallW = Math.round(item.w * Math.min(1, SMALL_LONG_SIDE / Math.max(item.w, item.h)));
+  return {
+    src: `/images/gallery/${item.src}`,
+    srcSet: `/images/gallery/${item.src} ${smallW}w, /images/gallery/large/${item.src} ${item.w}w`,
+    sizes: `${Math.ceil(width)}px`,
+  };
+}
 
-// Tile sized just enough larger than the viewport to guarantee the 3x3 copy
-// grid below always covers it, while staying as small as possible so photos
-// read as tightly packed rather than spread across a wide-open field. Grown
-// in step with the larger card sizes above so the tighter spacing doesn't
-// tip into overcrowding.
-// Shrunk ~13% from the previous pass to pull photos closer together — a
-// few of the tightest-margin fx values above (fishing/movienight/
-// sleephackathon) were nudged outward first so this shrink doesn't reopen
-// the overlaps a plain resize would cause between those pairs.
-const MIN_TILE_W = 1350;
-const MIN_TILE_H = 1090;
-const TILE_MULT_W = 0.97;
-const TILE_MULT_H = 1.22;
-// Upper bound on tile size, set to what TILE_MULT_W/H produce at a 1920x1080
-// viewport (the size this was tuned to look right at). Without a cap, wider
-// monitors (2560px+) grow the tile — and therefore the empty space between
-// photos, since card sizes in ASPECT_SIZE stay fixed px — proportionally
-// larger, reading as oddly sparse. Capping it means larger screens simply
-// reveal more repeats of the same tightly-packed tile instead of stretching
-// it out.
-const MAX_TILE_W = 1865;
-const MAX_TILE_H = 1320;
+// Height / width of each photo shape.
+const ASPECT_RATIO = { wide: 2 / 3, vertical: 4 / 3 };
 
-// Root font size (px) the card and tile sizes above were tuned at. style.css
-// shrinks the root on smaller desktop windows; scaling by the same ratio keeps
-// the photos in proportion with the rest of the page.
+// Horizontal cursor drift per column, for a layered feel. Neighbors (the last
+// and first included, since the strip repeats) differ by at most 0.3, which at
+// BASE_PARALLAX below is well under the column gap, so photos never overlap.
+const COLUMN_FACTORS = [0.8, 1.05, 0.9, 1.15, 0.9, 1.1];
+
+// Root font size (px) the parallax distances were tuned at. style.css scales
+// the root with the window; scaling by the same ratio keeps them in proportion.
 const DESIGN_ROOT_PX = 18.4;
 
 function getPageScale() {
   return parseFloat(getComputedStyle(document.documentElement).fontSize) / DESIGN_ROOT_PX || 1;
 }
 
-// Passive cursor parallax baseline (multiplied per-card by GROUP_FACTORS
-// above). Sized so that even the fastest group's max offset stays well
-// inside the jitter margins between neighboring photos.
-const BASE_PARALLAX = 40;
+// How many whole columns fit between the page edges. The opening view shows
+// exactly these, flush with the page edge on both sides; the neighbors peek in
+// through the gutters.
+function columnsInView(width) {
+  if (width > 1024) return 4;
+  return width >= 600 ? 3 : 2;
+}
+
+// Positions every photo. `frame` is the .gallery-keys element, whose box in
+// style.css marks the page edges and whose gaps are the gaps between photos.
+// Captions are measured as they really render at this column width, so one
+// that wraps onto a second line gets the room it needs.
+function measureLayout(canvas, frame) {
+  const scale = getPageScale();
+  const viewW = canvas.clientWidth;
+  const originX = frame.offsetLeft;
+  const styles = getComputedStyle(frame);
+  const gapX = parseFloat(styles.columnGap) || 0;
+  const gapY = parseFloat(styles.rowGap) || 0;
+
+  const shown = columnsInView(viewW);
+  const w = (frame.offsetWidth - gapX * (shown - 1)) / shown;
+
+  const probe = document.createElement("div");
+  probe.className = "gallery-card-caption";
+  probe.style.cssText = `position:absolute;visibility:hidden;width:${w}px`;
+  frame.appendChild(probe);
+  const nextY = COLUMN_FACTORS.map(() => 0);
+  const cells = GALLERY_ITEMS.map((item, index) => {
+    probe.textContent = item.title;
+    const h = w * ASPECT_RATIO[item.aspect];
+    const y = nextY[item.column];
+    const bottom = y + h + probe.offsetHeight;
+    nextY[item.column] = bottom + gapY;
+    return { index, x: item.column * (w + gapX), y, w, h };
+  });
+  probe.remove();
+
+  const bleed = PARALLAX_BLEED * scale;
+  const tileW = COLUMN_FACTORS.length * (w + gapX);
+  return {
+    scale, viewW, originX, cells, bleed, tileW,
+    height: Math.ceil(Math.max(...nextY) - gapY),
+    // Only as many copies as it takes to cover the canvas wherever it is panned.
+    copies: Math.ceil((viewW + 2 * bleed) / tileW) + 1,
+  };
+}
+
+// Passive cursor parallax: how far (px) photos shift with the cursor at the
+// canvas edge, multiplied per column by COLUMN_FACTORS.
+const BASE_PARALLAX = 30;
+// Spare margin either side of the canvas so a parallax shift never uncovers an
+// empty strip: more than BASE_PARALLAX times the largest column factor.
+const PARALLAX_BLEED = 40;
 // Light and stiff: the canvas tracks the cursor/pointer almost immediately
 // (snappy, responsive drag) and settles quickly with minimal overshoot.
 const PAN_SPRING = { stiffness: 220, damping: 26, mass: 0.5 };
@@ -99,7 +130,6 @@ const MAX_VELOCITY = 14;
 // MAX_VELOCITY above still keeps even a hard flick from going too far.
 const FRICTION = 0.93;
 const VELOCITY_STOP = 0.05;
-const TILE_COPIES = [-1, 0, 1];
 
 // Grace period before the zoom class is removed on pointer-leave. Passive
 // parallax keeps nudging cards under the cursor (see BASE_PARALLAX above),
@@ -115,24 +145,39 @@ const HOVER_LEAVE_DELAY = 100;
 // hand jitter. See dragSuppressRef in InfiniteGallery.
 const CLICK_MOVE_THRESHOLD = 5;
 
-// Wraps a value into a range centered on 0, e.g. wrap(x, 1000) stays within
-// [-500, 500) — shifting by a whole tile is invisible in a repeating grid,
-// so this is applied only to the rendered (post-spring) position, never to
-// the raw drag target, otherwise the spring would chase the wrap seam.
+// Remainder that is always positive, e.g. mod(-10, 100) is 90.
+function mod(value, size) {
+  return ((value % size) + size) % size;
+}
+
+// Wraps into [-size/2, size/2): the shortest way round a repeating grid.
 function wrap(value, size) {
-  const half = size / 2;
-  return ((((value + half) % size) + size) % size) - half;
+  return mod(value + size / 2, size) - size / 2;
+}
+
+// Where the first tile copy is drawn for a given pan: always between one tile
+// and zero tiles off the left, so copies to its right cover the canvas. Shifting by a whole tile is invisible in a repeating grid. Applied
+// only to the rendered (post-spring) position, never to the raw drag target,
+// otherwise the spring would chase the wrap seam.
+function tilePosition(value, size, bleed) {
+  return mod(value + bleed, size) - size - bleed;
+}
+
+// Sideways pan needed to bring a photo fully into view (0 if it is).
+function panIntoView(start, length, view, period, margin) {
+  const visibleAt = margin + mod(start - margin, period);
+  if (visibleAt + length <= view - margin) return 0;
+  return wrap((view - length) / 2 - start, period);
 }
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-function GalleryCard({ item, index, scale, tileW, tileH, parallaxX, parallaxY }) {
-  const size = ASPECT_SIZE[item.aspect];
-  const factor = GROUP_FACTORS[item.group];
+// Memoized so opening the lightbox or moving focus doesn't re-render every copy.
+const GalleryCard = memo(function GalleryCard({ item, index, rect, focused, parallaxX }) {
+  const factor = COLUMN_FACTORS[item.column];
   const px = useTransform(parallaxX, (v) => v * factor);
-  const py = useTransform(parallaxY, (v) => v * factor);
 
   // Zoom is toggled directly on the DOM node (not via React state) so a
   // burst of enter/leave events near a card's edge never forces a
@@ -157,21 +202,21 @@ function GalleryCard({ item, index, scale, tileW, tileH, parallaxX, parallaxY })
   return (
     <motion.figure
       className="gallery-card"
-      style={{ left: item.fx * tileW, top: item.fy * tileH, width: size.w * scale, x: px, y: py }}
+      style={{ left: rect.x, top: rect.y, width: rect.w, x: px }}
     >
       <div
         ref={frameRef}
-        className="gallery-card-frame"
-        style={{ height: size.h * scale }}
+        className={focused ? "gallery-card-frame is-focused" : "gallery-card-frame"}
+        style={{ height: rect.h }}
         data-gallery-index={index}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
       >
         <img
-          src={`/images/gallery/${item.src}`}
-          alt={item.title}
-          draggable={false}
           loading="lazy"
+          {...photoSources(item, rect.w)}
+          alt=""
+          draggable={false}
         />
       </div>
       <figcaption className="gallery-card-caption">
@@ -179,7 +224,7 @@ function GalleryCard({ item, index, scale, tileW, tileH, parallaxX, parallaxY })
       </figcaption>
     </motion.figure>
   );
-}
+});
 
 // How far (in px) the peeking prev/next photos sit from dead center, as a
 // fraction of the main frame's own width — wide enough that they clear the
@@ -217,11 +262,12 @@ function useViewportSize() {
 // component so the transform (position + scale + opacity) is the only thing
 // that changes as a photo's role changes, which is what makes the role
 // change read as one photo smoothly growing/shrinking and sliding into
-// place rather than a swap. The image itself is sized intrinsically (capped
-// by maxW/maxH, never stretched to fill a fixed box) so there's no
+// place rather than a swap. The image is the largest that fits maxW/maxH in
+// its own proportions (never stretched to fill a fixed box) so there's no
 // letterboxing — every photo, whatever its aspect ratio, shows edge to edge
 // with nothing but its own drop shadow around it.
 function LightboxSlide({ item, role, dir, slot, maxW, maxH, onSelect }) {
+  const photoW = Math.round(Math.min(maxW, (maxH * item.w) / item.h));
   const variants = {
     main: { x: 0, scale: 1, opacity: 1, zIndex: 3 },
     prev: { x: -slot, scale: PEEK_SCALE, opacity: PEEK_OPACITY, zIndex: 2 },
@@ -248,10 +294,10 @@ function LightboxSlide({ item, role, dir, slot, maxW, maxH, onSelect }) {
     >
       <img
         className="gallery-lightbox-photo"
-        src={`/images/gallery/${item.src}`}
+        {...photoSources(item, photoW)}
         alt={item.title}
         draggable={false}
-        style={{ maxWidth: maxW, maxHeight: maxH }}
+        style={{ width: photoW, aspectRatio: `${item.w} / ${item.h}` }}
       />
       <AnimatePresence>
         {role === "main" && (
@@ -288,9 +334,25 @@ const SWIPE_VELOCITY_THRESHOLD = 450;
 // onNav, and the role-based slide animation above takes it from there —
 // otherwise the track's own drag constraints spring it back to center.
 function Lightbox({ items, index, dir, onClose, onNav }) {
+  const rootRef = useRef(null);
+  // Move focus into the viewer so Tab and screen readers start here. Onto the
+  // viewer itself, not a button: Safari would ring the button even after a tap.
+  useEffect(() => {
+    rootRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        // Keep Tab inside the viewer: the page behind it is covered.
+        const buttons = [...rootRef.current.querySelectorAll("button")];
+        const step = e.shiftKey ? -1 : 1;
+        e.preventDefault();
+        // The viewer itself has focus at first: go to its first button, or its last
+        const at = buttons.indexOf(document.activeElement);
+        const next = at < 0 ? (e.shiftKey ? -1 : 0) : at + step;
+        buttons[wrapIndex(next, buttons.length)].focus();
+      } else if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") onNav(1);
       else if (e.key === "ArrowLeft") onNav(-1);
     }
@@ -299,13 +361,16 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
   }, [onClose, onNav]);
 
   const { w: vw, h: vh } = useViewportSize();
-  // Sized as a fraction of viewport (rather than a flat px minimum) so the
-  // arrows — anchored just outside the stage — always have room beside it,
-  // even on narrow phones. These are caps on the main photo's own size, not
-  // a box it gets fitted into, so different aspect ratios just render at
-  // different actual widths/heights up to these bounds.
-  const frameW = clamp(Math.round(vw * 0.64), 240, 640);
-  const frameH = clamp(Math.round(vh * 0.76), 360, 760);
+  // These are caps on the main photo's own size, not a box it gets fitted into,
+  // so different aspect ratios just render at different actual widths/heights
+  // up to these bounds. Wider screens keep room beside the stage for the
+  // arrows; phones give the photo the full width and style.css moves the
+  // arrows below it. The height always leaves room for caption and controls.
+  const phone = vw <= 767;
+  // the photo grows with the page on big or zoomed-out windows, never below its base size
+  const scale = Math.max(1, getPageScale());
+  const frameW = phone ? vw - 40 : clamp(Math.round(vw * 0.64), 240, 840 * scale);
+  const frameH = Math.min(840 * scale, Math.round(vh * 0.8), vh - (phone ? 240 : 128));
   const slot = frameW * PEEK_SLOT_RATIO;
 
   const prevIndex = wrapIndex(index - 1, items.length);
@@ -316,7 +381,13 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
     { item: items[nextIndex], role: "next" },
   ];
 
+  // Letting go of a swipe also fires a click, which must not close the viewer.
+  const draggedRef = useRef(false);
+
   function handleDragEnd(_e, info) {
+    setTimeout(() => {
+      draggedRef.current = false;
+    }, 50);
     if (info.offset.x <= -SWIPE_OFFSET_THRESHOLD || info.velocity.x <= -SWIPE_VELOCITY_THRESHOLD) {
       onNav(1);
     } else if (info.offset.x >= SWIPE_OFFSET_THRESHOLD || info.velocity.x >= SWIPE_VELOCITY_THRESHOLD) {
@@ -326,25 +397,36 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
 
   return (
     <motion.div
+      ref={rootRef}
       className="gallery-lightbox"
-      onClick={onClose}
+      role="dialog"
+      tabIndex={-1}
+      aria-modal="true"
+      aria-label={`Photo: ${items[index].title}`}
+      onClick={() => {
+        if (!draggedRef.current) onClose();
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
     >
       <button className="gallery-lightbox-close" onClick={onClose} aria-label="Close">
-        &times;
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
 
       <div
         className="gallery-lightbox-stage"
         style={{ width: frameW, height: frameH }}
-        onClick={(e) => e.stopPropagation()}
       >
         <button
           className="gallery-lightbox-arrow gallery-lightbox-arrow-prev"
-          onClick={() => onNav(-1)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onNav(-1);
+          }}
           aria-label="Previous photo"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -357,6 +439,9 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={1}
+          onDragStart={() => {
+            draggedRef.current = true;
+          }}
           onDragEnd={handleDragEnd}
         >
           <AnimatePresence initial={false}>
@@ -377,7 +462,10 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
 
         <button
           className="gallery-lightbox-arrow gallery-lightbox-arrow-next"
-          onClick={() => onNav(1)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onNav(1);
+          }}
           aria-label="Next photo"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -391,60 +479,46 @@ function Lightbox({ items, index, dir, onClose, onNav }) {
 
 export default function InfiniteGallery() {
   const containerRef = useRef(null);
-  const [tile, setTile] = useState({ w: MIN_TILE_W, h: MIN_TILE_H, scale: 1 });
+  const keysRef = useRef(null);
+  // Null until the canvas has been measured, so photos never flash in at a
+  // wrong size.
+  const [layout, setLayout] = useState(null);
 
-  useEffect(() => {
-    function recalc() {
-      const el = containerRef.current;
-      const w = el ? el.clientWidth : window.innerWidth;
-      const h = el ? el.clientHeight : window.innerHeight;
-      const scale = getPageScale();
-      setTile({
-        // never under half the container, or the 3x3 copies stop covering it
-        // on very wide, short windows
-        w: Math.max(
-          clamp(Math.round(w * TILE_MULT_W), MIN_TILE_W * scale, MAX_TILE_W * scale),
-          Math.ceil(w / 2)
-        ),
-        h: clamp(Math.round(h * TILE_MULT_H), MIN_TILE_H * scale, MAX_TILE_H * scale),
-        scale,
-      });
-    }
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    const recalc = () => setLayout(measureLayout(el, keysRef.current));
     recalc();
     let raf = null;
-    const onResize = () => {
-      if (raf) cancelAnimationFrame(raf);
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
       raf = requestAnimationFrame(recalc);
-    };
-    window.addEventListener("resize", onResize);
+    });
+    observer.observe(el);
+    // Text takes a different width once the web font arrives.
+    document.fonts?.ready.then(recalc);
     return () => {
-      window.removeEventListener("resize", onResize);
-      if (raf) cancelAnimationFrame(raf);
+      observer.disconnect();
+      cancelAnimationFrame(raf);
     };
   }, []);
 
   // Raw, unwrapped drag target driven by the pointer/momentum loop. The
   // rendered pan chases this through a light, stiff spring so the canvas
-  // feels snappy and responds immediately to the pointer.
+  // feels snappy and responds immediately to the pointer. 0,0 is the composed
+  // opening view: first photo at the page edge.
   const panTargetX = useMotionValue(0);
-  const panTargetY = useMotionValue(0);
   const panX = useSpring(panTargetX, PAN_SPRING);
-  const panY = useSpring(panTargetY, PAN_SPRING);
 
-  // Passive cursor parallax: springed for a gentle feel, scaled per-card by
-  // GROUP_FACTORS (applied inside GalleryCard) rather than on the world
-  // container, so photos follow the cursor at slightly different speeds
-  // instead of all panning by one shared vector.
+  // Passive cursor parallax: springed for a gentle feel, and scaled per column
+  // inside GalleryCard.
   const parallaxTargetX = useMotionValue(0);
-  const parallaxTargetY = useMotionValue(0);
   const parallaxX = useSpring(parallaxTargetX, PARALLAX_SPRING);
-  const parallaxY = useSpring(parallaxTargetY, PARALLAX_SPRING);
 
-  const worldX = useTransform(panX, (v) => wrap(v, tile.w));
-  const worldY = useTransform(panY, (v) => wrap(v, tile.h));
-
+  const worldX = useTransform(panX, (v) =>
+    layout ? tilePosition(v + layout.originX, layout.tileW, layout.bleed) : 0
+  );
   // Drag/momentum bookkeeping lives in a ref so it never triggers re-renders.
-  const drag = useRef({ active: false, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0, startX: 0, startY: 0, downTarget: null });
+  const drag = useRef({ active: false, lastX: 0, lastT: 0, vx: 0, startX: 0, startY: 0, downTarget: null });
   const momentumRaf = useRef(null);
 
   // Flipped true once a drag moves past a small threshold (see
@@ -454,6 +528,10 @@ export default function InfiniteGallery() {
   const dragSuppressRef = useRef(false);
 
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  // Photo currently focused by keyboard (see .gallery-keys below).
+  const [focusedIndex, setFocusedIndex] = useState(null);
+  // Keyboard button that opened the lightbox, to hand focus back on close.
+  const openerRef = useRef(null);
   // Which way the last navigation moved (1 = next, -1 = prev, 0 = the
   // lightbox was just opened). LightboxSlide reads this to decide which
   // direction a newly-mounted photo should slide in from — see Lightbox.
@@ -463,21 +541,28 @@ export default function InfiniteGallery() {
     setLightboxDir(0);
     setLightboxIndex(idx);
   };
-  const closeLightbox = () => setLightboxIndex(null);
+  const closeLightbox = () => {
+    setLightboxIndex(null);
+    openerRef.current?.focus({ preventScroll: true });
+    openerRef.current = null;
+  };
   const navLightbox = (dir) => {
     setLightboxDir(dir);
     setLightboxIndex((i) => (i === null ? i : (i + dir + GALLERY_ITEMS.length) % GALLERY_ITEMS.length));
   };
 
-  // Lock page scroll behind the full-screen lightbox.
+  // Lock page scroll behind the full-screen lightbox. <html> is the element
+  // that scrolls here (style.css sets overflow on it), so that is what to lock.
+  const lightboxOpen = lightboxIndex !== null;
   useEffect(() => {
-    if (lightboxIndex === null) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!lightboxOpen) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      root.style.overflow = prev;
     };
-  }, [lightboxIndex]);
+  }, [lightboxOpen]);
 
   const stopMomentum = () => {
     if (momentumRaf.current) {
@@ -490,14 +575,12 @@ export default function InfiniteGallery() {
     stopMomentum();
     const step = () => {
       const d = drag.current;
-      if (Math.abs(d.vx) < VELOCITY_STOP && Math.abs(d.vy) < VELOCITY_STOP) {
+      if (Math.abs(d.vx) < VELOCITY_STOP) {
         momentumRaf.current = null;
         return;
       }
       panTargetX.set(panTargetX.get() + d.vx);
-      panTargetY.set(panTargetY.get() + d.vy);
       d.vx *= FRICTION;
-      d.vy *= FRICTION;
       momentumRaf.current = requestAnimationFrame(step);
     };
     momentumRaf.current = requestAnimationFrame(step);
@@ -526,19 +609,42 @@ export default function InfiniteGallery() {
     drag.current = {
       active: true,
       lastX: e.clientX,
-      lastY: e.clientY,
       lastT: performance.now(),
       vx: 0,
-      vy: 0,
       startX: e.clientX,
       startY: e.clientY,
+      // A finger may be about to scroll the page: wait until it moves
+      // sideways before panning. A mouse pans right away.
+      waiting: e.pointerType === "touch",
       downTarget,
     };
     // Ease the passive-hover offset back to 0 (not an instant jump) so a
     // click/drag start never causes a visible snap — it just blends into
     // uniform pan over the next few frames as the spring settles.
     parallaxTargetX.set(0);
-    parallaxTargetY.set(0);
+  };
+
+  const handleKeyFocus = (e, index) => {
+    // Only for keyboard focus, not focus handed back after a mouse click.
+    if (!layout || !e.currentTarget.matches(":focus-visible")) return;
+    const { cells, viewW, originX, tileW } = layout;
+    const r = cells.find((cell) => cell.index === index);
+    stopMomentum();
+    const x = panTargetX.get();
+    panTargetX.set(x + panIntoView(r.x + originX + x, r.w, viewW, tileW, 8));
+    setFocusedIndex(index);
+
+    // Scroll the page to the photo too: centred in the space under the fixed
+    // header, or its top there if it is taller than that space. A frame later,
+    // after the browser's own scroll to the (much smaller) focused button.
+    requestAnimationFrame(() => {
+      const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
+      const room = window.innerHeight - header;
+      const top = containerRef.current.getBoundingClientRect().top + r.y;
+      const margin = 16;
+      if (top >= header + margin && top + r.h <= window.innerHeight - margin) return;
+      window.scrollBy({ top: top - header - Math.max(margin, (room - r.h) / 2), behavior: "instant" });
+    });
   };
 
   // Defensive cleanup: if a context menu (or anything else) ever manages to
@@ -549,7 +655,6 @@ export default function InfiniteGallery() {
     if (!d.active) return;
     d.active = false;
     d.vx = 0;
-    d.vy = 0;
     stopMomentum();
   };
 
@@ -560,22 +665,26 @@ export default function InfiniteGallery() {
       dragSuppressRef.current = true;
     }
     const now = performance.now();
+    if (d.waiting) {
+      if (Math.abs(e.clientX - d.startX) <= CLICK_MOVE_THRESHOLD) return;
+      // Start from here, so the canvas doesn't jump by the distance waited.
+      d.waiting = false;
+      d.lastX = e.clientX;
+      d.lastT = now;
+      return;
+    }
     const dt = Math.max(1, now - d.lastT);
     // Scale the raw pointer delta down so the canvas covers less ground per
     // physical movement — this is what makes dragging feel tight instead of loose.
     const dx = (e.clientX - d.lastX) * DRAG_SENSITIVITY;
-    const dy = (e.clientY - d.lastY) * DRAG_SENSITIVITY;
 
     panTargetX.set(panTargetX.get() + dx);
-    panTargetY.set(panTargetY.get() + dy);
 
     // Exponential smoothing, weighted toward the latest sample so a quick
     // flick registers its full velocity instead of being averaged down, then
     // capped so an extreme flick can't launch the canvas too far.
     d.vx = clamp(d.vx * 0.5 + (dx / dt) * 16 * 0.5, -MAX_VELOCITY, MAX_VELOCITY);
-    d.vy = clamp(d.vy * 0.5 + (dy / dt) * 16 * 0.5, -MAX_VELOCITY, MAX_VELOCITY);
     d.lastX = e.clientX;
-    d.lastY = e.clientY;
     d.lastT = now;
   };
 
@@ -596,30 +705,34 @@ export default function InfiniteGallery() {
     runMomentum();
   };
 
+  // The browser took the gesture over to scroll the page (touch-action: pan-y
+  // in style.css). Not a tap and not a flick, so nothing opens or coasts.
+  const handlePointerCancel = () => {
+    drag.current.active = false;
+    drag.current.vx = 0;
+  };
+
   const handleMouseMoveParallax = (e) => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || !layout || e.pointerType === "touch") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = el.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    parallaxTargetX.set(-nx * BASE_PARALLAX * tile.scale * 2);
-    parallaxTargetY.set(-ny * BASE_PARALLAX * tile.scale * 2);
+    parallaxTargetX.set(-nx * BASE_PARALLAX * layout.scale * 2);
   };
 
   const handleMouseLeave = () => {
     parallaxTargetX.set(0);
-    parallaxTargetY.set(0);
   };
 
-  const items = useMemo(() => GALLERY_ITEMS, []);
+  const items = GALLERY_ITEMS;
 
   return (
     <>
-      <div className="gallery-indicator">DRAG TO EXPLORE</div>
-
       <div
         ref={containerRef}
         className="gallery-canvas"
+        style={layout ? { height: layout.height } : undefined}
         onPointerDown={handlePointerDown}
         onPointerMove={(e) => {
           // While actively dragging, pan is the only thing moving the
@@ -632,34 +745,51 @@ export default function InfiniteGallery() {
           }
         }}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onContextMenu={handleContextMenu}
         onMouseLeave={handleMouseLeave}
       >
-        <motion.div className="gallery-world" style={{ x: worldX, y: worldY }}>
-          {TILE_COPIES.map((ix) =>
-            TILE_COPIES.map((iy) => (
+        {/* The photos repeat, so every copy is hidden from keyboards and screen
+            readers; the single list of buttons below stands in for them. */}
+        <motion.div className="gallery-world" style={{ x: worldX }} aria-hidden="true">
+          {layout &&
+            Array.from({ length: layout.copies }, (_, n) => (
               <div
-                key={`${ix}-${iy}`}
+                key={n}
                 className="gallery-tile"
-                style={{ transform: `translate(${ix * tile.w}px, ${iy * tile.h}px)`, width: tile.w, height: tile.h }}
+                style={{ transform: `translateX(${n * layout.tileW}px)`, width: layout.tileW }}
               >
-                {items.map((item, idx) => (
+                {layout.cells.map((cell) => (
                   <GalleryCard
-                    key={item.id}
-                    item={item}
-                    index={idx}
-                    scale={tile.scale}
-                    tileW={tile.w}
-                    tileH={tile.h}
+                    key={cell.index}
+                    item={items[cell.index]}
+                    index={cell.index}
+                    rect={cell}
+                    focused={focusedIndex === cell.index}
                     parallaxX={parallaxX}
-                    parallaxY={parallaxY}
                   />
                 ))}
               </div>
-            ))
-          )}
+            ))}
         </motion.div>
+
+        {/* One invisible button per photo. Focusing one pans its photo into
+            view and outlines it. Also the box measureLayout reads. */}
+        <div ref={keysRef} className="gallery-keys">
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={`Open photo: ${item.title}`}
+              onFocus={(e) => handleKeyFocus(e, idx)}
+              onBlur={() => setFocusedIndex(null)}
+              onClick={(e) => {
+                openerRef.current = e.currentTarget;
+                openLightbox(idx);
+              }}
+            />
+          ))}
+        </div>
       </div>
 
       <AnimatePresence>
