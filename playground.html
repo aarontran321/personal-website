@@ -23,7 +23,7 @@
 </head>
 <body class="light-mode">
 
-<div class="cursor-trail-layer" id="cursorTrailLayer"></div>
+<div class="cursor-trail-layer" id="cursorTrailLayer" aria-hidden="true"></div>
 
 <header class="site-header">
   <a href="index.html" class="site-name">Aaron Tran</a>
@@ -37,17 +37,20 @@
 </header>
 
 <section class="cursor-trail-hero" id="cursorTrailHero">
-  <!-- Absolutely-covers-the-hero hit target for the touch-lock: a sibling
-       of the controls (not an ancestor), so its touch-action: none doesn't
-       also swallow the horizontal swipe on the button row below — touch
-       gestures are resolved per hit-tested element, and the buttons paint
-       above this layer wherever they overlap it. -->
+  <!-- Hit target for the touch-lock. A sibling of the controls, not an
+       ancestor, so its touch-action: none doesn't apply to the buttons,
+       which paint above it. -->
   <div class="cursor-trail-hitbox"></div>
 
-  <p class="cursor-trail-hint">move cursor/finger</p>
+  <h1 class="cursor-trail-hint">
+    <span class="hint-hover">move your <em>cursor</em></span>
+    <span class="hint-touch">drag your <em>finger</em></span>
+  </h1>
 
-  <div class="trail-controls" id="trailControls">
-    <button type="button" class="trail-control-btn" data-control="size">
+  <p class="trail-status" id="trailStatus" role="status"></p>
+
+  <div class="trail-controls" id="trailControls" role="group" aria-label="Image trail settings">
+    <button type="button" class="trail-control-btn" data-control="size" aria-label="Size: Medium">
       <span class="slime-goo" aria-hidden="true">
         <span class="slime-base"></span>
         <span class="slime-blob"></span>
@@ -58,7 +61,7 @@
         <span class="trail-btn-label">Size</span><span class="trail-btn-value">Medium</span>
       </span>
     </button>
-    <button type="button" class="trail-control-btn" data-control="shape">
+    <button type="button" class="trail-control-btn" data-control="shape" aria-label="Shape: Rounded">
       <span class="slime-goo" aria-hidden="true">
         <span class="slime-base"></span>
         <span class="slime-blob"></span>
@@ -69,7 +72,7 @@
         <span class="trail-btn-label">Shape</span><span class="trail-btn-value">Rounded</span>
       </span>
     </button>
-    <button type="button" class="trail-control-btn" data-control="density">
+    <button type="button" class="trail-control-btn" data-control="density" aria-label="Density: Normal">
       <span class="slime-goo" aria-hidden="true">
         <span class="slime-base"></span>
         <span class="slime-blob"></span>
@@ -80,7 +83,7 @@
         <span class="trail-btn-label">Density</span><span class="trail-btn-value">Normal</span>
       </span>
     </button>
-    <button type="button" class="trail-control-btn" data-control="trail">
+    <button type="button" class="trail-control-btn" data-control="trail" aria-label="Trail: Normal">
       <span class="slime-goo" aria-hidden="true">
         <span class="slime-base"></span>
         <span class="slime-blob"></span>
@@ -91,7 +94,7 @@
         <span class="trail-btn-label">Trail</span><span class="trail-btn-value">Normal</span>
       </span>
     </button>
-    <button type="button" class="trail-control-btn" data-control="tint">
+    <button type="button" class="trail-control-btn" data-control="tint" aria-label="Tint: Color">
       <span class="slime-goo" aria-hidden="true">
         <span class="slime-base"></span>
         <span class="slime-blob"></span>
@@ -146,22 +149,19 @@
     z-index: 500;
   }
 
+  /* Two rows: the headline takes whatever is left between the fixed header
+     and the controls, and sits in the middle of it. */
   .cursor-trail-hero {
     position: relative;
     min-height: 100vh;
-    /* 100vh on mobile browsers is the *largest* possible viewport (address
-       bar hidden), which is taller than what's actually visible on load —
-       so the button row anchored to this section's bottom edge can end up
-       below the initially-visible area. 100svh is the *smallest* possible
-       viewport (address bar shown), guaranteeing the whole hero — buttons
-       included — fits in what's on screen without requiring a scroll
-       first. Falls back to the line above in browsers that don't support
-       svh. */
+    /* svh = the viewport with the mobile address bar shown, so the controls
+       are on screen without a scroll. */
     min-height: 100svh;
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    padding: var(--header-h) var(--edge) var(--footer-gap);
     background: var(--bg-color);
     cursor: crosshair;
     overflow: visible;
@@ -183,14 +183,40 @@
   }
 
   .cursor-trail-hint {
+    position: relative;
+    align-self: center;
+    font-family: var(--font-serif);
     font-weight: 400;
-    font-size: clamp(1.1rem, 2vw, 1.5rem);
-    letter-spacing: 0.3px;
+    font-size: var(--text-display);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-align: center;
     color: var(--text-color);
-    opacity: 0.35;
     pointer-events: none;
     user-select: none;
-    margin: 0;
+    -webkit-user-select: none;
+  }
+
+  .cursor-trail-hint em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hint-touch { display: none; }
+
+  @media (hover: none) {
+    .hint-hover { display: none; }
+    .hint-touch { display: inline; }
+  }
+
+  /* Read out by screen readers when a setting changes */
+  .trail-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .slime-svg-defs {
@@ -201,21 +227,17 @@
     pointer-events: none;
   }
 
+  /* Equal fixed columns, wide enough for the longest value, so cycling a
+     setting never moves the row. The gaps let drags through to the hitbox. */
   .trail-controls {
-    position: absolute;
-    left: 50%;
-    bottom: calc(56 * var(--px));
-    transform: translateX(-50%);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: calc(14 * var(--px));
-    max-width: min(90vw, calc(640 * var(--px)));
+    position: relative;
     z-index: 501;
-    overflow: visible;
-    /* Leave room for slime blobs to bulge past the pill edge */
-    padding: calc(48 * var(--px)) calc(40 * var(--px));
-    margin: calc(-48 * var(--px)) calc(-32 * var(--px));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 9.5rem));
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    pointer-events: none;
   }
 
   .trail-control-btn {
@@ -239,15 +261,19 @@
     align-items: center;
     justify-content: center;
     isolation: isolate;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-    font-size: 0.78rem;
-    letter-spacing: 0.01em;
+    height: 2.72rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1;
+    white-space: nowrap;
     color: var(--text-color);
     background: transparent;
     border: none;
     border-radius: 999px;
-    padding: calc(10 * var(--px)) calc(18 * var(--px));
+    padding: 0;
     cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
     transition: none;
     overflow: visible;
   }
@@ -291,7 +317,13 @@
     inset: var(--slime-pad);
     border-radius: 999px;
     background: var(--card-bg);
+    border: 1px solid var(--btn-border);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  /* The goo filter draws its own rim around the merged shape */
+  html:not(.is-touch-device) .trail-control-btn.is-slime-hot .slime-base {
+    border-color: transparent;
   }
 
   .trail-control-btn.is-slime-hot .slime-base {
@@ -363,28 +395,17 @@
     z-index: 1;
     display: inline-flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 0.4em;
     pointer-events: none;
   }
 
   .trail-btn-label {
-    opacity: 0.5;
-    font-weight: 400;
-  }
-
-  .trail-btn-label::after {
-    content: ':';
+    color: var(--school-color);
   }
 
   .trail-btn-value {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-color);
-    transition: color 0.2s ease;
-  }
-
-  .trail-control-btn:focus-visible {
-    outline: 2px solid #94a3b8;
-    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -403,52 +424,42 @@
     }
   }
 
-  /* Mobile: sized small enough that all 5 buttons sit in one row at once —
-     no swiping required at typical phone widths. overflow-x stays on as a
-     safety net for the narrowest devices, where the row still won't quite
-     fit and can be scrolled instead of clipped. */
-  @media (max-width: 640px) {
+  /* Its blob bulges past the pill: draw it over the neighbours */
+  .trail-control-btn.is-slime-hot {
+    z-index: 1;
+  }
+
+  /* Tablets: still one row, filling the page width */
+  @media (max-width: 1024px) {
     .trail-controls {
-      left: 0;
-      right: 0;
-      transform: none;
-      max-width: 100%;
-      width: 100%;
-      justify-content: center;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      gap: 4px;
-      padding: 30px 5px;
-      margin: -30px 0;
-    }
-
-    .trail-controls::-webkit-scrollbar {
-      display: none;
-    }
-
-    .trail-control-btn {
-      --slime-pad: 18px;
-      flex: 0 0 auto;
-      padding: 4px 5px;
-      font-size: 0.46rem;
+      gap: var(--space-1);
     }
   }
 
-  /* Very narrow phones: shrink once more so the full row still has a shot
-     at fitting without scrolling. */
-  @media (max-width: 360px) {
+  /* Phones and narrow tablets: three over two, both rows filling the same
+     width. 900px, in em so a larger browser text size switches earlier. */
+  @media (max-width: 56.25em) {
     .trail-controls {
-      gap: 3px;
-      padding: 26px 2px;
-      margin: -26px 0;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      max-width: 24rem;
     }
 
     .trail-control-btn {
-      --slime-pad: 12px;
-      padding: 3px 4px;
-      font-size: 0.42rem;
+      --slime-pad: 24px;
+      grid-column: span 2;
+      height: 2.9rem;
+      font-size: var(--text-xs);
+    }
+
+    /* Label over value: side by side they touch the pill's ends at 360px */
+    .slime-content {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3em;
+    }
+
+    .trail-control-btn:nth-child(n + 4) {
+      grid-column: span 3;
     }
   }
 
@@ -476,7 +487,7 @@
     height: var(--trail-image-size);
     transform: translate(-50%, -50%) scale(0.4);
     transition: transform 0.5s var(--trail-easing), border-radius 0.3s ease;
-    border-radius: var(--trail-shape-radius, 10px);
+    border-radius: var(--trail-shape-radius, var(--radius));
     overflow: hidden;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     pointer-events: none;
@@ -510,8 +521,8 @@
     const DRIFT_DISTANCE_SCALE = 6; // px of post-spawn drift per (px/ms) of cursor speed at spawn time
     const DRIFT_MAX_DISTANCE = 26;  // cap on drift distance — kept small so even a fast flick only drifts a little
 
-    // Cycled by the on-page control buttons. Index 0 of each array must
-    // match the button's default label in the HTML above.
+    // Cycled by the on-page control buttons. The entry picked by
+    // controlState must match the button's default label in the HTML above.
     const CONTROL_PRESETS = {
       size: [
         { text: 'Small', value: 'calc(110 * var(--px))' },
@@ -519,7 +530,7 @@
         { text: 'Large', value: 'calc(220 * var(--px))' },
       ],
       shape: [
-        { text: 'Rounded', value: '10px' },
+        { text: 'Rounded', value: 'var(--radius)' },
         { text: 'Circle', value: '50%' },
         { text: 'Square', value: '0px' },
       ],
@@ -559,6 +570,8 @@
     // section) so the trail follows the cursor across the entire page.
     const container = document.getElementById('cursorTrailLayer');
     if (!container) return;
+
+    const root = document.documentElement;
 
     let lastX = null;
     let lastY = null;
@@ -623,7 +636,10 @@
       };
 
       outer.classList.remove('visible');
-      outer.addEventListener('transitionend', remove, { once: true });
+      // Its drift can end first; only the end of the fade may remove it.
+      outer.addEventListener('transitionend', (e) => {
+        if (e.target === outer && e.propertyName === 'opacity') remove();
+      });
       setTimeout(remove, FADE_FALLBACK_MS);
     }
 
@@ -675,14 +691,14 @@
       }
 
       const dist = Math.hypot(x - lastX, y - lastY);
-      if (dist < SPAWN_DISTANCE) return;
+      // The photos scale with the page (style.css), so their spacing does too
+      const scale = parseFloat(getComputedStyle(root).fontSize) / 18.4;
+      if (dist < SPAWN_DISTANCE * scale) return;
 
       lastX = x;
       lastY = y;
       spawnImage(x, y, velX, velY);
     });
-
-    const root = document.documentElement;
 
     function applyControl(name) {
       const preset = CONTROL_PRESETS[name][controlState[name]];
@@ -693,13 +709,19 @@
       if (name === 'tint') root.style.setProperty('--trail-filter', preset.value);
     }
 
+    const statusEl = document.getElementById('trailStatus');
+
     document.querySelectorAll('.trail-control-btn').forEach((btn) => {
       const name = btn.dataset.control;
+      const label = btn.querySelector('.trail-btn-label').textContent;
       const valueEl = btn.querySelector('.trail-btn-value');
       applyControl(name); // sync CSS vars / mutable tuning values with the default label
       btn.addEventListener('click', () => {
         controlState[name] = (controlState[name] + 1) % CONTROL_PRESETS[name].length;
-        valueEl.textContent = CONTROL_PRESETS[name][controlState[name]].text;
+        const text = CONTROL_PRESETS[name][controlState[name]].text;
+        valueEl.textContent = text;
+        btn.setAttribute('aria-label', `${label}: ${text}`);
+        statusEl.textContent = `${label}: ${text}`;
         applyControl(name);
       });
     });
@@ -863,10 +885,13 @@
           ensureTick();
         }
 
+        let fxCount = 0; // ripple pieces still animating
+
         function disarm() {
           active = false;
           pressed = false;
-          btn.classList.remove('is-slime-hot');
+          // Mid-ripple the goo stays on; releaseFxSlot drops it at the end.
+          if (fxCount <= 0) btn.classList.remove('is-slime-hot');
           targetW = 0;
           targetH = 0;
           targetOpacity = 0;
@@ -906,11 +931,9 @@
         // Slowed and desynced on purpose so the whole thing reads as one
         // deliberate wave passing through, not a flicker.
         // ---------------------------------------------------------------
-        let fxCount = 0;
-
-        function releaseFxSlot(wasHot) {
+        function releaseFxSlot() {
           fxCount--;
-          if (fxCount <= 0 && !wasHot && !active) {
+          if (fxCount <= 0 && !active) {
             btn.classList.remove('is-slime-hot');
           }
         }
@@ -921,10 +944,10 @@
 
           const rect = btn.getBoundingClientRect();
           const pad = slimePad();
-          const originX = e.clientX - rect.left + pad;
-          const originY = e.clientY - rect.top + pad;
+          // Keyboard clicks (detail 0) have no pointer position: use the centre
+          const originX = (e.detail ? e.clientX - rect.left : rect.width / 2) + pad;
+          const originY = (e.detail ? e.clientY - rect.top : rect.height / 2) + pad;
 
-          const wasHot = btn.classList.contains('is-slime-hot');
           btn.classList.add('is-slime-hot');
 
           const WAVES = 3;
@@ -985,17 +1008,17 @@
                 duration,
                 delay,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                fill: 'forwards',
+                fill: 'both',
               });
 
               anim.addEventListener('finish', () => {
                 blob.remove();
-                releaseFxSlot(wasHot);
+                releaseFxSlot();
               });
             }
           }
 
-          spawnWarp(rect, pad, wasHot);
+          spawnWarp(rect, pad);
         }
 
         // Two irregular notches bitten out of the pill's own left and right
@@ -1003,7 +1026,7 @@
         // edge caving in under the impact rather than a shape on top of it.
         // Depth, height, offset and timing are all re-rolled per click so
         // no two ripples warp the ends the same way.
-        function spawnWarp(rect, pad, wasHot) {
+        function spawnWarp(rect, pad) {
           const warp = btn.querySelector('.slime-warp');
           if (!warp) return;
 
@@ -1041,12 +1064,12 @@
               duration,
               delay: startDelay,
               easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
-              fill: 'forwards',
+              fill: 'both',
             });
 
             anim.addEventListener('finish', () => {
               dent.remove();
-              releaseFxSlot(wasHot);
+              releaseFxSlot();
             });
           });
         }
@@ -1060,17 +1083,14 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-top">
-      <div class="footer-sign-off">
-        <h2 class="footer-heading">Let's get <span class="footer-heading-accent">connected!</span></h2>
-        <p class="footer-subtext">Aaron Tran &copy; 2026 <span class="footer-subtext-divider">|</span> Built with HTML, CSS &amp; JavaScript &middot; hosted on Vercel</p>
-      </div>
+      <h2 class="section-heading footer-heading">Let&rsquo;s get <em>connected!</em></h2>
 
       <div class="footer-actions">
         <nav class="footer-nav" aria-label="Social links">
           <a href="https://linkedin.com/in/aaron-tran-157405339/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href="https://github.com/aarontran321" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://devpost.com/aaron99tran?ref_content=user-portfolio&ref_feature=portfolio&ref_medium=global-nav" target="_blank" rel="noopener noreferrer">Devpost</a>
-          <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+          <a href="https://x.com/aarontran321" target="_blank" rel="noopener noreferrer">X</a>
         </nav>
 
         <button type="button" class="footer-email-btn" id="footerCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
@@ -1080,6 +1100,8 @@
         </button>
       </div>
     </div>
+
+    <p class="footer-subtext">Aaron Tran &copy; 2026 <span class="footer-subtext-divider">|</span> Built with HTML, CSS &amp; JavaScript &middot; hosted on Vercel</p>
   </div>
 </footer>
 
