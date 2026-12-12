@@ -16,10 +16,10 @@
   <meta name="twitter:description" content="cs @ uwaterloo" />
   <meta name="twitter:image" content="https://aarontran.vercel.app/images/og-preview.png" />
 
-  <!-- Fonts: site set (Geist, Geist Mono, Instrument Serif) plus Newsreader for the about page headings -->
+  <!-- Fonts: site set (Geist, Geist Mono, Instrument Serif) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -37,7 +37,8 @@
 </header>
 
 <!-- ============================================================
-     ABOUT — centered two-column hero (stacks to one column on mobile)
+     ABOUT — text on the left page edge, portrait on the right one
+     (one column on tablets and phones)
      ============================================================ -->
 <section class="about-hero">
 
@@ -45,18 +46,20 @@
   <div class="about-hero-text">
 
     <h1 class="about-hero-title">
-      Hi there, I&rsquo;m <span class="about-hero-title-accent">Aaron</span>.
+      Hi there, I&rsquo;m <em>Aaron.</em>
     </h1>
 
     <p class="about-hero-paragraph">
       I&rsquo;m currently studying
-      <a href="https://uwaterloo.ca/computer-science/" target="_blank" rel="noopener noreferrer" class="social-link about-hero-link">Computer Science</a>
+      <a href="https://uwaterloo.ca/computer-science/" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--yellow">Computer Science</a>
       at the University of Waterloo, where I spend most of my time building full-stack apps, tinkering with native tools, and learning how to turn rough ideas into shipped software.
     </p>
 
     <p class="about-hero-paragraph">
-      Outside of being a computer science student, I&rsquo;m<br />
-      <span class="about-hero-rotator" id="aboutRotator">playing volleyball with friends.</span>
+      Outside of being a computer science student, I&rsquo;m
+      <!-- The line break inside the phrase matters: see .about-hero-rotator -->
+      <span class="about-hero-rotator" id="aboutRotator">playing volleyball
+      with friends.</span>
     </p>
 
     <p class="about-hero-paragraph">
@@ -68,13 +71,13 @@
         href="https://linkedin.com/in/aaron-tran-157405339/"
         target="_blank"
         rel="noopener noreferrer"
-        class="footer-email-btn about-hero-email-feature"
+        class="footer-email-btn"
         aria-label="Open LinkedIn profile"
       >
         <svg class="footer-email-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
         <span class="footer-email-text">LinkedIn</span>
       </a>
-      <button type="button" class="footer-email-btn about-hero-email-feature" id="aboutCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
+      <button type="button" class="footer-email-btn" id="aboutCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
         <svg class="footer-email-icon icon-mail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
         <svg class="footer-email-icon icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         <span class="footer-email-text">aaron99tran@gmail.com</span>
@@ -82,14 +85,14 @@
     </div>
   </div>
 
-  <!-- Image column — flat, no shadow/border, centered as a unit with the text column -->
-  <div class="about-hero-image-wrap">
-    <img
-      src="images/profile.JPG"
-      alt="Portrait of Aaron Tran"
-      class="about-hero-image"
-    />
-  </div>
+  <!-- Portrait — width/height hold its space before the file loads -->
+  <img
+    src="images/profile.JPG"
+    alt="Portrait of Aaron Tran"
+    class="about-hero-image"
+    width="800"
+    height="1067"
+  />
 
 </section>
 
@@ -98,7 +101,8 @@
      ============================================================ -->
 <section class="gallery-section">
   <div class="gallery-intro">
-    <p class="gallery-intro-text">Pictures speak louder than words.</p>
+    <h2 class="section-heading">Pictures speak louder than <em>words.</em></h2>
+    <p class="gallery-indicator">Drag to explore</p>
   </div>
   <div id="about-gallery-root" class="gallery-canvas-mount"></div>
 </section>
@@ -106,17 +110,14 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-top">
-      <div class="footer-sign-off">
-        <h2 class="footer-heading">Let's get <span class="footer-heading-accent">connected!</span></h2>
-        <p class="footer-subtext">Aaron Tran &copy; 2026 <span class="footer-subtext-divider">|</span> Built with HTML, CSS &amp; JavaScript &middot; hosted on Vercel</p>
-      </div>
+      <h2 class="section-heading footer-heading">Let&rsquo;s get <em>connected!</em></h2>
 
       <div class="footer-actions">
         <nav class="footer-nav" aria-label="Social links">
           <a href="https://linkedin.com/in/aaron-tran-157405339/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href="https://github.com/aarontran321" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://devpost.com/aaron99tran?ref_content=user-portfolio&ref_feature=portfolio&ref_medium=global-nav" target="_blank" rel="noopener noreferrer">Devpost</a>
-          <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+          <a href="https://x.com/aarontran321" target="_blank" rel="noopener noreferrer">X</a>
         </nav>
 
         <button type="button" class="footer-email-btn" id="footerCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
@@ -126,6 +127,8 @@
         </button>
       </div>
     </div>
+
+    <p class="footer-subtext">Aaron Tran &copy; 2026 <span class="footer-subtext-divider">|</span> Built with HTML, CSS &amp; JavaScript &middot; hosted on Vercel</p>
   </div>
 </footer>
 

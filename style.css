@@ -2,6 +2,7 @@
    1. THEME VARIABLES (Midnight Navy & White)
    ========================================== */
 .dark-mode {
+  --accent: #60a5fa;
   --bg-color: #1a1a1f;
   --text-color: #f8fafc;
   --hero-grad-1: #1a1a1f;
@@ -16,6 +17,7 @@
 }
 
 .light-mode {
+  --accent: #2563eb;
   --bg-color: #f8fafc;           
   --text-color: #0f172a;         
   --hero-grad-1: #f8fafc;
@@ -30,8 +32,22 @@
 }
 
 /* Type: Instrument Serif for display, Geist for everything else */
+/* Georgia squeezed to the width of Instrument Serif, so headings take up the
+   same room while the web font loads, or if it never does */
+@font-face {
+  font-family: 'Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 75%;
+}
+@font-face {
+  font-family: 'Serif Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 78%;
+}
+
 :root {
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-serif: 'Instrument Serif', 'Serif Fallback', Georgia, serif;
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -39,6 +55,62 @@
      sizes written as calc(N * var(--px)) are N px there and shrink or grow
      together with the rem-based type whenever the root size changes. */
   --px: calc(1rem / 18.4);
+
+  /* One page edge. Header, hero, projects, about, gallery and footer all start
+     and end on this line: use it as their left/right padding. The % resolves
+     against the full-width parent, so past --page-max the content stays
+     centered while backgrounds still run edge to edge. */
+  --page-max: calc(2600 * var(--px)); /* only ultrawide windows reach this */
+  --gutter: clamp(20px, 2.8vw, calc(40 * var(--px)));
+  --edge: max(var(--gutter), calc((100% - var(--page-max)) / 2));
+
+  /* Type scale. Every font-size on the site is one of these. */
+  --text-xs: 0.82rem;    /* mono labels, captions, years */
+  --text-sm: 0.92rem;    /* nav, buttons, project descriptions */
+  --text-base: 1.02rem;  /* hero list */
+  --text-lg: 1.2rem;     /* running prose (about) */
+  --text-title: 1.95rem; /* serif: project titles */
+  --text-heading: clamp(2.4rem, 3.4vw, 3.1rem);  /* serif: section headings */
+  --text-display: clamp(2.75rem, 5.4vw, 4.6rem); /* serif: one h1 per page */
+
+  /* Spacing steps */
+  --space-1: calc(8 * var(--px));
+  --space-2: calc(16 * var(--px));
+  --space-3: calc(24 * var(--px));
+  --space-4: calc(40 * var(--px));
+  --space-5: calc(64 * var(--px));
+  --space-6: calc(96 * var(--px));
+  --space-7: calc(144 * var(--px)); /* between page sections */
+
+  /* Last content to footer, and the footer's links row to its copyright line.
+     The footer's own top and bottom padding is the tighter --space-4. */
+  --footer-gap: var(--space-6);
+
+  --radius: calc(14 * var(--px));      /* media, cards */
+  --radius-sm: calc(8 * var(--px));    /* buttons, small boxes */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-h: calc(60 * var(--px));
+}
+
+/* Phones and tablets keep the full root size, so the small steps come down
+   to stay in proportion with the narrower page. */
+@media (max-width: 1024px) {
+  :root {
+    --text-xs: 0.72rem;
+    --text-sm: 0.84rem;
+    --text-base: 0.93rem;
+    --text-lg: 1rem;
+    --text-title: 1.75rem;
+    --text-heading: clamp(2rem, 6vw, 2.6rem);
+    --space-6: 72px;
+    --space-7: 96px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --text-display: clamp(2.5rem, 11vw, 3.25rem);
+  }
 }
 
 /* ==========================================
@@ -68,16 +140,40 @@ html, body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Desktop: scale the whole design to the window. It is drawn for 1800x1000;
-   smaller windows get a proportionally smaller root size, down to 80% at
-   1440x800 (laptops), where it stops so text stays readable. The limits are
-   in rem, so the visitor's own font-size setting still counts, and zooming in
-   still enlarges the page. Must stay above the 1024px breakpoint: phones and
-   tablets keep the full size. */
+/* Desktop: scale the whole design to the window. It is drawn for 1800x1070.
+   Smaller windows get a proportionally smaller root size, down to 80% at
+   1440x800 (laptops), where it stops so text stays readable. Bigger ones, or
+   the same one with the browser zoomed out, scale up the same way, so the
+   page keeps its proportions instead of shrinking into the middle. The limits
+   are in rem, so the visitor's own font-size setting still counts, and zooming
+   in still enlarges the page. Must stay above the 1024px breakpoint: phones
+   and tablets keep the full size. */
 @media (min-width: 1025px) {
   html {
-    font-size: clamp(0.92rem, min(1.0222vw, 1.84vh), 1.15rem);
+    font-size: clamp(0.92rem, min(1.0222vw, 1.72vh), 3rem);
   }
+}
+
+/* Section headings: the h1's serif, one step down */
+.section-heading {
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text-color);
+  text-wrap: balance;
+}
+
+.section-heading em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* ==========================================
@@ -91,7 +187,7 @@ html, body {
   align-items: center;
   background: var(--bg-color);
   /* top padding gives way first on short windows, so the list still fits */
-  padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) calc(80 * var(--px)) calc(120 * var(--px));
+  padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) var(--edge) calc(120 * var(--px));
   gap: calc(60 * var(--px));
 }
 
@@ -156,16 +252,12 @@ html, body {
   display: inline-block;
   max-width: 28ch;
   font-family: var(--font-serif);
-  font-size: clamp(2.75rem, 5.4vw, 4.6rem);
+  font-size: var(--text-display);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.015em;
   color: var(--text-color);
-  --hero-accent: #60a5fa;
-}
-
-.light-mode .hero-title {
-  --hero-accent: #2563eb;
+  --hero-accent: var(--accent);
 }
 
 .hero-phrase {
@@ -255,13 +347,6 @@ html, body {
   }
 }
 
-.hero-title-accent-neutral {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  color: #000000;
-}
-
 /* Soft halo hugging each glyph (in the page background colour) so koi
    passing underneath don't fight the copy, without fading a whole box. */
 .hero-text .hero-title,
@@ -270,6 +355,12 @@ html, body {
     0 0 2px var(--bg-color),
     0 0 6px var(--bg-color),
     0 0 12px var(--bg-color);
+}
+
+/* Safari paints that halo over underlines, which hides them. Links are dark and
+   heavy enough to read without it. */
+.hero-bullets .inline-highlight {
+  text-shadow: none;
 }
 
 .hero-meta {
@@ -282,7 +373,7 @@ html, body {
 }
 
 .edu-line {
-  font-size: 1.05rem;
+  font-size: var(--text-base);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -290,7 +381,6 @@ html, body {
 .edu-muted {
   color: var(--school-color);
   font-weight: 400;
-  margin-left: 4px;
 }
 
 .intern-card {
@@ -326,7 +416,7 @@ html, body {
 }
 
 .intern-company {
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-color);
 }
@@ -335,13 +425,13 @@ html, body {
   margin-left: auto;
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 400;
   color: var(--school-color);
 }
 
 .intern-role {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--school-color);
 }
@@ -381,7 +471,9 @@ html, body {
   text-decoration-color: currentColor;
 }
 
+/* Above the card and list that follow, so its preview opens over them */
 .edu-line .inline-highlight {
+  z-index: 3;
   text-decoration-color: transparent;
 }
 
@@ -399,13 +491,30 @@ html, body {
   border-radius: 3px;
 }
 
+/* The Hack the Valley mark is drawn in near-white, so it vanishes on the light page */
+.light-mode .inline-highlight-icon--light-art {
+  filter: invert(1) opacity(0.8);
+}
+
+/* Keeps a link's last word and its logo on the same line */
+.keep-together {
+  white-space: nowrap;
+}
+
+/* Sits outside the words it follows, so a line that is exactly full doesn't
+   push the crest onto a row of its own. */
+.edu-line .inline-highlight-icon {
+  margin-left: 0;
+  margin-right: -1.1em;
+}
+
 /* Sliding image preview card (trails the cursor with a slight delay) */
 .hover-preview {
   position: absolute;
-  bottom: 130%;
+  top: calc(100% + var(--space-1));
   left: 50%;
   width: calc(210 * var(--px));
-  height: calc(120 * var(--px));
+  height: calc(112 * var(--px));
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: calc(10 * var(--px));
@@ -417,7 +526,7 @@ html, body {
   opacity: 0;
   visibility: hidden;
   transform: translateX(-50%);
-  transform-origin: bottom center;
+  transform-origin: top center;
   will-change: transform, opacity;
   transition: opacity 0.15s ease, visibility 0.15s;
 }
@@ -431,11 +540,12 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top;
 }
 
 .hero-bullets {
   list-style: none;
-  margin-top: calc(6 * var(--px));
+  margin-top: calc(14 * var(--px));
   display: flex;
   flex-direction: column;
   gap: calc(8 * var(--px));
@@ -444,24 +554,21 @@ html, body {
 .hero-bullets li {
   position: relative;
   padding-left: 1.25em;
-  font-size: 1rem;
+  font-size: var(--text-base);
+  text-wrap: pretty;
   color: var(--school-color);
   line-height: 1.55;
 }
 
 .hero-bullets li.bullet-section {
   padding-left: 0;
-  margin-top: calc(14 * var(--px));
+  margin-top: calc(18 * var(--px));
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--school-color) 80%, transparent);
-}
-
-.hero-bullets li.bullet-section:first-child {
-  margin-top: calc(8 * var(--px));
+  color: var(--school-color);
 }
 
 .hero-bullets li.bullet-section + li {
@@ -484,6 +591,7 @@ html, body {
   position: relative;
   display: inline-block;
   padding: 0 4px;
+  margin: 0 0.7em;
   font-weight: 500;
 }
 
@@ -517,6 +625,13 @@ html, body {
   transform: translate(-50%, -50%);
   overflow: visible;
   pointer-events: none;
+}
+
+/* The next line sits right under it here */
+@media (max-width: 767px) {
+  .tag-circle {
+    height: 150%;
+  }
 }
 
 .tag-circle path {
@@ -554,19 +669,28 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: calc(32 * var(--px));
-  padding: calc(18 * var(--px)) calc(40 * var(--px));
+  height: var(--header-h);
+  padding: 0 var(--edge);
   border-bottom: 1px solid var(--card-border);
   background: var(--nav-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
+.site-name,
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* tap target; the header is taller than this on touch screens */
+}
+
 .site-name {
-  font-weight: 400;
-  font-size: 0.95rem;
-  letter-spacing: 0.3px;
+  font-weight: 500;
+  font-size: var(--text-base);
+  letter-spacing: -0.01em;
   color: var(--text-color);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-nav {
@@ -579,20 +703,16 @@ html, body {
 .site-nav-link {
   position: relative;
   padding-left: calc(14 * var(--px));
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 400;
-  letter-spacing: 0.3px;
-  color: #9ca3af;
+  color: var(--school-color);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.site-nav-link:hover {
-  color: #000000;
-}
-
+.site-nav-link:hover,
 .site-nav-link.active {
-  color: #000000;
+  color: var(--text-color);
 }
 
 .nav-dot {
@@ -602,7 +722,7 @@ html, body {
   width: calc(5 * var(--px));
   height: calc(5 * var(--px));
   border-radius: 50%;
-  background: #60a5fa;
+  background: var(--accent);
   transform: translateY(-50%);
   /* kept short on purpose: script.js waits out this slide before it hands
      over to the next page, so every extra ms here is dead time on a nav */
@@ -615,19 +735,15 @@ html, body {
    ========================================== */
 @media (max-width: 767px) {
   .site-header {
-    padding: 14px 20px;
+    gap: 12px;
   }
 
   .site-nav {
-    gap: 16px;
+    gap: clamp(6px, 2.6vw, 16px);
   }
 
   .hero {
-    padding: 112px 20px 110px;
-  }
-
-  .hero-title {
-    font-size: clamp(2.5rem, 11vw, 3.25rem);
+    padding: 112px var(--edge) 150px;
   }
 
   .hero-meta {
@@ -669,28 +785,29 @@ html, body {
   .intern-year {
     order: 2;
     margin-left: 0;
-    font-size: 0.75rem;
-  }
-
-  .hero-bullets li {
-    font-size: 0.95rem;
   }
 }
-/* ==========================================
-   6. CONTENT SECTIONS
-   ========================================== */
-section:not(.hero) {
-  padding: calc(120 * var(--px)) calc(24 * var(--px));
-  max-width: calc(960 * var(--px));
-  margin: 0 auto;
+/* With a large browser text size the header row still has to fit the phone */
+@media (max-width: 767px) {
+  .site-name {
+    font-size: min(var(--text-base), 4.5vw);
+  }
+
+  .site-nav-link {
+    font-size: min(var(--text-sm), 4.1vw);
+  }
 }
 
-h2 {
-  font-size: 2.6rem;
-  margin-bottom: calc(36 * var(--px));
-  border-bottom: 2px solid var(--card-border);
-  padding-bottom: calc(12 * var(--px));
-  letter-spacing: calc(1 * var(--px));
+/* The smallest phones: all three links still fit beside the name */
+@media (max-width: 350px) {
+  .site-nav {
+    gap: 8px;
+  }
+
+  .site-nav-link {
+    padding-left: 10px;
+    font-size: min(var(--text-xs), 4.1vw);
+  }
 }
 
 /* ==========================================
@@ -700,7 +817,7 @@ h2 {
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: calc(48 * var(--px));
+  bottom: calc(32 * var(--px));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -711,8 +828,8 @@ h2 {
 .scroll-text {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1rem;
-  letter-spacing: calc(1 * var(--px));
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
   color: var(--school-color);
 }
 
@@ -734,27 +851,56 @@ h2 {
   }
 }
 
+/* Wherever the list already reaches the bottom edge (phones, short windows),
+   the hint would land below the fold where it has nothing left to say. */
+@media (max-width: 767px), (max-width: 1024px) and (max-height: 58.5rem), (min-width: 1025px) and (max-height: 52.75rem) {
+  .scroll-indicator {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-chevron {
+    animation: none;
+  }
+
+  .tag-circle path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
 /* ==========================================
    PROJECTS — "THINKING" STATUS SUBTITLE
    ========================================== */
-/* Positioned as its own layer, detached from the project grid's document
-   flow — any internal reflow while the ticker types/resets can never
-   nudge the grid below (which is what caused the up/down jitter). */
-.section-status {
-  position: absolute;
-  top: calc(140 * var(--px));
-  left: clamp(calc(32 * var(--px)), 6vw, calc(96 * var(--px)));
+/* The heading and the status share one row, on one baseline. The heading is
+   the taller of the two and the ticker's box has a fixed size, so typing can
+   never change the row's height and nudge the grid below (that jitter used to
+   make the autoplay videos flicker). */
+.projects-header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.section-status {
+  display: flex;
+  align-items: baseline;
   gap: calc(10 * var(--px));
 }
 
 .status-blob {
-  width: calc(14 * var(--px));
-  height: calc(14 * var(--px));
+  align-self: center;
+  width: calc(10 * var(--px));
+  height: calc(10 * var(--px));
   flex-shrink: 0;
   border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
-  background: #60a5fa;
+  background: var(--accent);
   animation: status-blob-breathe 3.6s ease-in-out infinite;
 }
 
@@ -772,19 +918,22 @@ h2 {
 }
 
 .status-ticker {
-  font-size: clamp(0.85rem, 1.4vw, 1.02rem);
-  font-weight: 300;
-  color: var(--text-color);
-  letter-spacing: 0.3px;
+  font-size: var(--text-sm);
+  color: var(--school-color);
   display: inline-block;
-  min-width: calc(170 * var(--px));
+  min-width: calc(150 * var(--px)); /* until script.js sets the exact width of the longest phrase */
   height: 1.3em; /* prevents the box collapsing to 0 when text is momentarily empty between words, which was making it jump vertically */
   line-height: 1.3em;
   white-space: nowrap;
   overflow: hidden;
   text-align: left;
-  vertical-align: top;
   animation: status-ticker-pulse 3.2s ease-in-out infinite;
+}
+
+/* A zero-width space keeps a line of text (so a baseline to align to) in the
+   box while it is empty between phrases. */
+.status-ticker::before {
+  content: "\200b";
 }
 
 @keyframes status-ticker-pulse {
@@ -792,239 +941,177 @@ h2 {
   50% { opacity: 0.8; }
 }
 
-.card:hover {
-  transform: translateY(-6px);
-  border-color: var(--card-hover-border);
-}
-
-.card h3 {
-  margin-bottom: calc(14 * var(--px));
-  font-size: 1.5rem;
-}
-
-.card p {
-  color: var(--school-color);
-  line-height: 1.6;
-}
-
-.card a {
-  color: #6ea8fe;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.light-mode .card a {
-  color: #0284c7;
-}
-
-.link-buttons {
-  display: flex;
-  gap: calc(16 * var(--px));
-  flex-wrap: wrap;
-}
-
-.link-buttons a {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  color: var(--text-color);
-  padding: calc(16 * var(--px)) calc(32 * var(--px));
-  border-radius: calc(8 * var(--px));
-  text-decoration: none;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.link-buttons a:hover {
-  background: var(--card-border);
-}
-
-section:not(.hero) {
-  padding: calc(60 * var(--px)) calc(24 * var(--px));
-  max-width: calc(960 * var(--px));
-  margin: 0 auto;
-}
-
 /* ==========================================
    ABOUT PAGE — HERO
    ========================================== */
+/* Text starts on the page edge, portrait ends on the opposite one, and the
+   text is centered against the portrait's height. The portrait also shrinks
+   with short windows so the whole of it shows without scrolling. */
 section.about-hero {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 3rem;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 6rem 1.5rem 2.5rem;
-  font-family: var(--font-sans);
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    min(calc(640 * var(--px)), 42%, max(calc(380 * var(--px)), (100vh - 220 * var(--px)) * 0.8));
+  align-items: center;
+  gap: var(--space-5);
+  /* same top offset as the home hero */
+  padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) var(--edge) var(--space-5);
 }
 
 .about-hero-text {
+  container: about-text / inline-size;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1.25rem;
-  flex: 0 1 28rem;
-  min-width: 0;
-  max-width: 28rem;
+  gap: var(--space-3);
 }
 
 .about-hero-title {
-  /* Newsreader instead of the site's condensed Instrument Serif, so the
-     about page headings read at a normal width. */
-  font-family: 'Newsreader', Georgia, serif;
+  /* same setting as the home hero's .hero-title */
+  margin-bottom: var(--space-1);
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
   font-weight: 400;
-  font-size: 2rem;
-  line-height: 1.25;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
   color: var(--text-color);
 }
 
-.about-hero-title-accent {
+.about-hero-title em {
   font-style: italic;
-  color: #60a5fa;
+  color: var(--accent);
 }
 
 .about-hero-paragraph {
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.7;
-  letter-spacing: -0.005em;
-  word-spacing: -0.02em;
+  max-width: 50ch; /* ch is the width of a 0: about 65 real characters */
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  text-wrap: pretty;
   color: var(--school-color);
 }
 
-.about-hero-link {
-  font-weight: 600;
+/* The rotating phrase, in the headline's voice. Every phrase has a line
+   break at its midpoint. By default it is honoured, so all phrases take two
+   lines; a column wide enough for the longest one ignores it, so all take
+   one. Either way the swap never changes the block's height. */
+.about-hero-rotator {
+  display: block;
+  margin-top: calc(6 * var(--px));
+  font-family: var(--font-serif);
+  font-style: italic;
+  /* title size, easing down on phones so half a phrase always fits */
+  font-size: min(var(--text-title), 7.4vw);
+  line-height: 1.2;
+  white-space: pre-line;
   color: var(--text-color);
-  text-decoration: none;
+  transition: opacity 0.25s ease;
 }
 
-.about-hero-rotator {
-  display: inline-block;
-  transition: opacity 0.25s ease;
+/* Desktop: always one line, stepping down a little where the column is narrow */
+@media (min-width: 1025px) {
+  .about-hero-rotator {
+    font-size: min(var(--text-title), 4.7cqi);
+    white-space: nowrap;
+  }
+}
+
+/* --text-title is a smaller step here, so one line fits a narrower column */
+@media (max-width: 1024px) {
+  @container about-text (min-width: 38rem) {
+    .about-hero-rotator {
+      white-space: nowrap;
+    }
+  }
 }
 
 .about-hero-rotator.is-fading {
   opacity: 0;
 }
 
-.about-hero-email-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  vertical-align: baseline;
-}
-
 .about-hero-contact-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  margin-top: 0.25rem;
+  gap: calc(12 * var(--px));
+  margin-top: var(--space-2);
 }
 
-/* Reuses the footer's copy-to-clipboard email pill, retinted for the
-   light about-hero background instead of the dark footer. */
-.footer-email-btn.about-hero-email-feature {
-  margin-top: 0;
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-  color: var(--school-color);
+/* The footer's copy-to-clipboard email button (script.js finds it by that
+   class), resized and recoloured for the page instead of the dark footer. */
+.about-hero .footer-email-btn {
+  min-height: calc(48 * var(--px));
+  padding: 0 var(--space-2);
+  gap: calc(10 * var(--px));
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-color);
+  background: var(--card-bg);
   border-color: var(--btn-border);
+  border-radius: var(--radius-sm);
   text-decoration: none;
 }
 
-.footer-email-btn.about-hero-email-feature:hover {
-  color: var(--text-color);
-  border-color: #60a5fa;
+.about-hero .footer-email-btn:hover {
+  border-color: var(--card-hover-border);
 }
 
-/* Image sits flat against the page background — no shadow, no border/frame. */
-.about-hero-image-wrap {
-  display: flex;
-  justify-content: center;
-  flex: 0 1 24rem;
-  min-width: 0;
+.about-hero .footer-email-icon {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--school-color);
 }
 
+/* The 3:4 source loses a little sky; both figures stay whole. */
 .about-hero-image {
   display: block;
   width: 100%;
-  max-width: 22rem;
-  aspect-ratio: 4 / 4.4;
+  height: auto;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 25% 30%;
-  border-radius: 0.375rem;
-  box-shadow: none;
-  border: none;
+  object-position: 50% 80%;
+  border-radius: var(--radius);
 }
 
-@media (min-width: 640px) {
-  .about-hero-title {
-    font-size: 2.25rem;
-  }
-
-  .about-hero-paragraph {
-    font-size: 0.875rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .about-hero-image {
-    max-width: 24rem;
-  }
-}
-
-@media (max-width: 767px) {
+/* Wide windows: a square crop fills the space a portrait would leave empty
+   between itself and the text. Never taller than the window. */
+@media (min-width: 1200px) {
   section.about-hero {
-    padding: 7rem 1.5rem 2rem;
-    gap: 2.5rem;
-    min-height: 0;
+    grid-template-columns:
+      minmax(0, 1fr)
+      min(50%, max(calc(380 * var(--px)), 100vh - 220 * var(--px)));
+  }
+
+  .about-hero-image {
+    aspect-ratio: 1;
+    object-position: 50% 62%;
   }
 }
 
-/* Social/contact links within the about-hero text */
-.about-hero .social-link {
-  position: relative;
-  color: var(--text-color);
-  text-decoration-color: currentColor;
-  z-index: 0;
+@media (max-width: 900px) {
+  section.about-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-top: 112px;
+  }
 }
 
-.about-hero .social-link::before {
-  content: '';
-  position: absolute;
-  left: -0.3em;
-  right: -0.3em;
-  top: -0.1em;
-  bottom: -0.1em;
-  background: rgba(96, 165, 250, 0.35);
-  border-radius: 0.2em;
-  opacity: 0;
-  transform: scaleY(0.7);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: -1;
+/* Phone: trimmed so both buttons share one row from 390px up; below, they stack */
+@media (max-width: 480px) {
+  .about-hero-contact-row {
+    gap: 8px;
+  }
+
+  .about-hero .footer-email-btn {
+    padding: 0 12px;
+    gap: 8px;
+  }
 }
 
-.about-hero .social-link:hover::before,
-.about-hero .social-link:focus-visible::before {
-  opacity: 1;
-  transform: scaleY(1);
-}
-
-h2 {
-  font-size: 1.4rem;
-  margin-bottom: calc(36 * var(--px));
-  border-bottom: 2px solid var(--card-border);
-  padding-bottom: calc(12 * var(--px));
-  letter-spacing: calc(2 * var(--px));
-  font-weight: 400;
-  text-transform: lowercase;
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+/* Tablet: full width would make a portrait crop taller than the screen */
+@media (min-width: 600px) and (max-width: 900px) {
+  .about-hero-image {
+    aspect-ratio: 5 / 4;
+    object-position: 50% 48%;
+  }
 }
 
 /* ==========================================
@@ -1039,23 +1126,11 @@ h2 {
    long the descriptions are -- no per-card height patches needed.
    Previews in a row stretch to the tallest one's aspect-ratio height.
    ========================================== */
+/* The top padding also clears the fixed header, so #projects lands with the
+   heading in view and needs no scroll-margin. */
 section.projects {
   position: relative;
-  max-width: clamp(calc(1780 * var(--px)), 92vw, calc(2400 * var(--px)));
-  margin: 0 auto;
-  padding: calc(140 * var(--px)) clamp(calc(32 * var(--px)), 6vw, calc(96 * var(--px))) calc(180 * var(--px));
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  padding: var(--space-7) var(--edge) var(--footer-gap);
 }
 
 .icon-sprite {
@@ -1066,13 +1141,12 @@ section.projects {
 }
 
 .bento-grid {
-  --card-gap-y: calc(56 * var(--px));   /* between one row of cards and the next */
-  --meta-gap: calc(20 * var(--px));     /* between a card's preview and its text */
+  --card-gap-y: var(--space-5);   /* between one row of cards and the next */
+  --meta-gap: var(--space-2);     /* between a card's preview and its text */
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  column-gap: calc(24 * var(--px));
+  column-gap: var(--space-3);
   row-gap: var(--card-gap-y);
-  margin-top: calc(36 * var(--px)); /* reserves the space .section-status occupies out of flow */
 }
 
 .bento-card {
@@ -1100,9 +1174,11 @@ section.projects {
 .bento-visual {
   position: relative;
   /* grid items with an aspect-ratio default to `start`; stretch them so
-     the shorter preview in a row grows to match the taller one */
+     the shorter preview in a row grows to match the taller one. The fixed
+     width stops the ratio from widening that stretched box past its card. */
   align-self: stretch;
-  border-radius: calc(16 * var(--px));
+  width: 100%;
+  border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--card-border);
   background: var(--card-bg);
@@ -1122,7 +1198,13 @@ section.projects {
 .bento-card--baam .bento-visual,
 .bento-card--retermina .bento-visual { aspect-ratio: 16 / 9; }
 .bento-card--plotboard .bento-visual,
-.bento-card--nutriai .bento-visual   { aspect-ratio: 1280 / 726; }
+.bento-card--nutriai .bento-visual   { aspect-ratio: 1280 / 792; }
+
+/* Its chat panel opens at the right, so any trim comes off the left */
+.bento-visual--nutriai .thumb-img,
+.bento-visual--nutriai .thumb-video {
+  object-position: top right;
+}
 
 .thumb-img,
 .thumb-video {
@@ -1151,155 +1233,120 @@ section.projects {
   opacity: 1;
 }
 
-/* --- Retermina: desktop workspace mockup with chrome bar + sidebar --- */
-.bento-visual--mockup {
-  display: flex;
-  flex-direction: column;
-}
-
-.mockup-chrome {
-  display: flex;
-  align-items: center;
-  gap: calc(6 * var(--px));
-  flex-shrink: 0;
-  padding: calc(11 * var(--px)) calc(14 * var(--px));
-  background: color-mix(in srgb, var(--card-bg) 82%, var(--text-color) 18%);
-  border-bottom: 1px solid var(--card-border);
-}
-
-.chrome-dot {
-  width: calc(8 * var(--px));
-  height: calc(8 * var(--px));
-  border-radius: 50%;
-}
-
-.chrome-dot--red { background: #f56565; }
-.chrome-dot--yellow { background: #f6ad55; }
-.chrome-dot--green { background: #68d391; }
-
-.chrome-tab {
-  margin-left: calc(8 * var(--px));
-  font-size: 0.68rem;
-  letter-spacing: 0.3px;
-  color: var(--school-color);
-}
-
-.mockup-body {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.mockup-sidebar {
-  flex-shrink: 0;
-  width: calc(32 * var(--px));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(10 * var(--px));
-  padding-top: calc(14 * var(--px));
-  background: var(--card-bg);
-  border-right: 1px solid var(--card-border);
-}
-
-.mockup-sidebar span {
-  width: calc(13 * var(--px));
-  height: calc(13 * var(--px));
-  border-radius: 4px;
-  background: var(--card-border);
-}
-
-.mockup-pane {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-}
-
 /* --- BAAM + Laser Tag Now!: phone frame floating on a soft pastel field.
    The frame is pinned with top/bottom insets rather than `height: %`:
    insets resolve against the rendered box however its height was
-   computed, and width follows from the aspect-ratio. */
+   computed, and width follows from the aspect-ratio. Everything inside is
+   in cqw (1% of the frame's width), so the phone keeps its proportions at
+   whatever size the card gives it. */
 .bento-visual--phone {
   background: linear-gradient(160deg, #ffe1ea 0%, #dfe7ff 100%);
 }
 
 .phone-frame {
   position: absolute;
-  top: 2%;
-  bottom: 2%;
+  top: var(--space-3);
+  bottom: var(--space-3);
   left: 50%;
   transform: translateX(-50%);
   aspect-ratio: 9 / 19.5;
+  container-type: inline-size;
   background: #0c0c0e;
-  border-radius: calc(30 * var(--px));
-  padding: calc(7 * var(--px));
-  box-shadow: 0 24px 44px -16px rgba(15, 23, 42, 0.4);
+  border-radius: 15% / 6.92%; /* circular corners: 15% of the width both ways */
+  box-shadow: 0 calc(16 * var(--px)) calc(32 * var(--px)) calc(-16 * var(--px)) rgba(15, 23, 42, 0.35);
 }
 
 .phone-island {
   position: absolute;
-  top: calc(13 * var(--px));
+  top: 6cqw;
   left: 50%;
   transform: translateX(-50%);
-  width: 36%;
-  height: calc(15 * var(--px));
-  border-radius: calc(12 * var(--px));
+  width: 30cqw;
+  height: 7cqw;
+  border-radius: 3.5cqw;
   background: #0c0c0e;
   z-index: 2;
 }
 
 .phone-screen {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: calc(23 * var(--px));
+  position: absolute;
+  inset: 3cqw;
+  border-radius: 12cqw;
   overflow: hidden;
   background: #000;
 }
 
-/* --- Plotboard: centre the field, and no zoom (it would crop the yard lines) --- */
-.bento-visual--field .thumb-img,
-.bento-visual--field .thumb-video {
-  object-position: center;
+/* BAAM's recording already draws its own phone on black, and zooms past it,
+   so a second bezel would nest one phone in another. It gets a plain black
+   panel in the clip's own shape instead, and the clip is never cropped. */
+.phone-frame--panel {
+  aspect-ratio: 480 / 866;
+  background: #000;
+  border-radius: var(--radius);
 }
 
+.phone-frame--panel .phone-screen {
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Its still is a square with the logo across the middle half. Show it at 80%
+   height so the logo has room at the sides, fading into the black. */
+.phone-frame--panel .thumb-img {
+  inset: 10% 0;
+  height: 80%;
+  -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+/* --- Plotboard: no zoom (it would crop the yard lines) --- */
 .bento-card:hover .bento-visual--field .thumb-img {
   transform: none;
 }
 
+/* --- nutri.ai: the recording is 1280x726 with a sliver of the browser's
+   bookmarks bar along the top. The box is that much shorter; keep the bottom. --- */
+.bento-visual--nutriai .thumb-img,
+.bento-visual--nutriai .thumb-video {
+  object-position: bottom center;
+}
+
 /* --- text block under the visual ---
-   Two columns: the text, and the GitHub / live links level with the
-   eyebrow + title. Deliberately not position: relative, so the title
-   link's ::after reaches past it and covers the whole card. */
+   Title with the GitHub / live links at the far end of its line, then the
+   eyebrow and the description underneath. Deliberately not position:
+   relative, so the title link's ::after reaches past it and covers the
+   whole card. */
 .project-meta {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: calc(16 * var(--px));
-  row-gap: calc(7 * var(--px));
+  column-gap: var(--space-2);
   align-content: start;
 }
 
 .project-meta > :not(.project-links) {
+  grid-column: 1 / -1;
+}
+
+.project-meta > .project-title {
   grid-column: 1;
 }
 
-/* Padding with an equal negative margin grows each hit area to ~39px
-   without moving the 19px icon. */
+/* Padding with an equal negative margin grows each hit area to 44px (at full
+   size) without moving the 20px icon or making the title's row taller. */
 .project-links {
   grid-column: 2;
-  grid-row: 1 / span 3;
-  align-self: start;
+  grid-row: 1;
+  align-self: center;
   position: relative;
   z-index: 1; /* above the stretched title link */
   display: flex;
-  margin: calc(-10 * var(--px)) calc(-10 * var(--px)) 0 0;
+  margin: calc(-12 * var(--px));
 }
 
 .project-links a {
   position: relative;
-  padding: calc(10 * var(--px));
-  border-radius: calc(10 * var(--px));
+  padding: calc(12 * var(--px));
+  border-radius: var(--radius-sm);
   color: var(--btn-icon-color);
   display: inline-flex;
   align-items: center;
@@ -1307,8 +1354,8 @@ section.projects {
 }
 
 .project-links a svg {
-  width: calc(19 * var(--px));
-  height: calc(19 * var(--px));
+  width: calc(20 * var(--px));
+  height: calc(20 * var(--px));
   display: block;
 }
 
@@ -1318,25 +1365,25 @@ section.projects {
 }
 
 .project-links a:focus-visible {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
-}
-
-.project-eyebrow {
-  font-size: 0.62rem;
-  font-weight: 300;
-  letter-spacing: calc(2.2 * var(--px));
-  text-transform: uppercase;
-  color: var(--school-color);
 }
 
 .project-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
-  font-weight: 500;
+  font-size: var(--text-title);
+  font-weight: 400;
   line-height: 1.15;
-  letter-spacing: 0.2px;
   color: var(--text-color);
+}
+
+/* What it is and when, directly under the title */
+.project-eyebrow {
+  margin-top: calc(4 * var(--px));
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--school-color);
 }
 
 /* The title link covers the whole card, so clicking anywhere opens the
@@ -1351,7 +1398,7 @@ section.projects {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: calc(16 * var(--px));
+  border-radius: var(--radius);
 }
 
 .project-link:focus-visible {
@@ -1359,15 +1406,17 @@ section.projects {
 }
 
 .project-link:focus-visible::after {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
 
 .project-desc {
-  font-size: 0.82rem;
-  font-weight: 400;
+  max-width: 62ch;
+  margin-top: calc(12 * var(--px));
+  font-size: var(--text-sm);
   color: var(--school-color);
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1391,8 +1440,8 @@ section.projects {
 
 @media (max-width: 1024px) {
   .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-    --card-gap-y: 44px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --card-gap-y: 56px;
   }
 
   /* landscape media gets the full width; the two phones share a row */
@@ -1410,9 +1459,8 @@ section.projects {
 
 @media (max-width: 640px) {
   .bento-grid {
-    grid-template-columns: 1fr;
-    --card-gap-y: 36px;
-    --meta-gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    --card-gap-y: 48px;
   }
 
   .bento-card--retermina,
@@ -1421,172 +1469,146 @@ section.projects {
   .bento-card--dowey,
   .bento-card--plotboard,
   .bento-card--nutriai { grid-column: span 1; }
-
-  /* both phone cards keep the same portrait box */
-  .phone-frame {
-    max-width: 220px;
-  }
-
-  .project-links {
-    margin: -12px -12px 0 0;
-  }
-
-  .project-links a {
-    padding: 12px;
-  }
 }
 
 /* ==========================================
-   SITE FOOTER — muted charcoal sign-off band,
-   same on every page regardless of the
-   light/dark theme. Content is pinned to the
-   top-left / top-right corners; a small amount
-   of empty space remains below for future
-   custom elements.
+   SITE FOOTER — charcoal sign-off band, the same on every page regardless of
+   the light/dark theme. Heading and links sit on one baseline at the top, the
+   copyright line closes the bottom, and the open water between them is where
+   the footer koi swims (components/footer-main.jsx).
    ========================================== */
 .site-footer {
-  /* Height of the .footer-scene canvas strip. The character's rendered
-     height is ~70% of it (CHARACTER_HEIGHT * SCALE_MULTIPLIER / WORLD_VIEW_HEIGHT
-     in FooterScene.jsx = 2.61 / 3.75). The text layer (.footer-inner,
-     z-index 1) always draws on top of the strip, so the bottom padding only
-     needs to cover part of the character -- the rest can tuck behind. */
-  --footer-scene-h: clamp(calc(85 * var(--px)), 8vw, calc(140 * var(--px)));
-  --footer-char-clearance: calc(var(--footer-scene-h) * 0.7 + 24 * var(--px));
+  /* The band is always dark, so it carries its own text colors: the light
+     theme's accent would be too dim on it. */
+  --accent: #60a5fa;
+  --text-color: #f4f4f5;
   position: relative;
   overflow: hidden;
   background: #19191b;
   color: #d4d4d8;
 }
 
+/* The dark page is almost the same charcoal, so a hairline marks the band */
+.dark-mode .site-footer {
+  box-shadow: inset 0 1px var(--card-border);
+}
+
 .footer-inner {
-  max-width: none;
-  margin: 0 auto;
-  padding: calc(12 * var(--px)) clamp(calc(18 * var(--px)), 3.15vw, calc(50.4 * var(--px))) var(--footer-char-clearance) clamp(calc(12.6 * var(--px)), 1.62vw, calc(21.6 * var(--px)));
+  padding: var(--space-4) var(--edge);
   position: relative;
-  z-index: 1;
-  /* the 3D character strip sits underneath this layer — clicks must fall
-     through the empty parts of the text layer to reach it, while links and
-     buttons re-enable their own pointer events below */
-  pointer-events: none;
+  z-index: 1; /* text always draws above the koi canvas */
 }
 
-.footer-inner a,
-.footer-inner button {
-  pointer-events: auto;
-}
-
-/* Transparent canvas strip pinned to the footer's bottom edge, behind the
-   text layer. Populated by components/footer-main.jsx; the character only
-   ever moves horizontally along this strip. Height scales with viewport
-   width (like the rest of .footer-inner's clamp()-based spacing above) so
-   the character grows/shrinks with the page instead of staying pinned to
-   one fixed pixel size at every resolution -- FooterScene.jsx's
-   SyncOrthoZoom keeps the camera's world-space framing locked to this
-   height as it changes. */
+/* Strip for the parked 3D scene (components/FooterScene.jsx). Nothing mounts
+   it at the moment; the koi canvas fills the whole footer instead. */
 .footer-scene {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--footer-scene-h);
+  height: clamp(calc(85 * var(--px)), 8vw, calc(140 * var(--px)));
   z-index: 0;
   pointer-events: none;
 }
 
 .footer-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
-  gap: calc(36 * var(--px));
-  /* nudges the sign-off row down a touch without touching
-     .footer-inner's padding, so the reserved empty space
-     below (min-height / padding-bottom) stays untouched */
-  margin-top: calc(10 * var(--px));
-}
-
-.footer-sign-off {
-  margin-left: 0.45rem;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 .footer-heading {
-  border-bottom: none;
-  padding-bottom: 0;
-  margin-bottom: 0;
-  text-transform: none;
-  letter-spacing: 0.2px;
-  font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-  font-weight: 400;
-  color: #e4e4e7;
-  opacity: 0.92;
-}
-
-.footer-heading-accent {
-  font-style: italic;
-  font-weight: 400;
+  flex-shrink: 0;
+  /* Gaps are measured from the letters, not the empty space in their line box */
+  text-box: trim-both cap alphabetic;
 }
 
 .footer-subtext {
-  margin-top: calc(7.2 * var(--px));
-  font-size: 0.84rem;
-  color: #71717a;
-  letter-spacing: 0.2px;
+  margin-top: var(--footer-gap); /* the koi's open water */
+  text-box: trim-both cap alphabetic;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: #a1a1aa;
 }
 
 .footer-subtext-divider {
-  margin: 0 calc(7.2 * var(--px));
-  color: #454549;
+  margin: 0 var(--space-1);
+  color: #52525b;
 }
 
+/* Centered, not baseline: the button's own baseline is its icon, which would
+   set the address slightly higher than the links. */
 .footer-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: calc(21.6 * var(--px));
+  gap: var(--space-2);
 }
 
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(19.8 * var(--px));
 }
 
+/* The padding is hit area; neighbouring links share it as their gap */
 .footer-nav a {
-  color: #8b8b93;
-  text-decoration: none;
-  font-size: 0.86rem;
-  letter-spacing: 0.3px;
-  transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  min-height: max(36px, calc(40 * var(--px)));
+  padding: 0 calc(12 * var(--px));
+  color: #d4d4d8;
+  font-size: var(--text-sm);
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .footer-nav a:hover {
-  color: #e4e4e7;
+  color: var(--text-color);
+  text-decoration-color: var(--accent);
 }
 
+/* Also used in the about page intro, which retints it for the light page */
 .footer-email-btn {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
-  gap: calc(7.2 * var(--px));
+  gap: var(--space-1);
+  min-height: max(36px, calc(40 * var(--px)));
+  padding: 0 var(--space-2);
   background: transparent;
-  border: 1px solid #333338;
-  border-radius: calc(5.4 * var(--px));
-  padding: calc(5.4 * var(--px)) calc(10.8 * var(--px));
-  color: #a1a1aa;
-  font-size: 0.86rem;
+  border: 1px solid #52525b;
+  border-radius: var(--radius-sm);
+  color: #d4d4d8;
   font-family: inherit;
+  font-size: var(--text-sm);
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .footer-email-btn:hover {
-  border-color: #4b4b54;
-  color: #e4e4e7;
+  border-color: var(--accent);
+  color: var(--text-color);
+}
+
+/* Only ever breaks with a huge browser text size on a tiny screen */
+.footer-email-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* Keeps the button's corners when focused; the global ring rounds to 4px */
+.footer-email-btn:focus-visible {
+  border-radius: var(--radius-sm);
 }
 
 .footer-email-icon {
-  width: calc(10.8 * var(--px));
-  height: calc(10.8 * var(--px));
+  width: 1em;
+  height: 1em;
   flex-shrink: 0;
 }
 
@@ -1594,8 +1616,8 @@ section.projects {
   display: none;
 }
 
-/* Cursor tooltip — follows the mouse while hovering the footer's
-   copy-email button; text swaps to "Copied" on click. */
+/* Cursor tooltip — follows the mouse while hovering a copy-email button;
+   text swaps to "Copied!" on click. */
 .cursor-tooltip {
   position: fixed;
   top: 0;
@@ -1603,12 +1625,11 @@ section.projects {
   transform: translate(-9999px, -9999px);
   background: #e4e4e7;
   color: #19191b;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  padding: calc(6 * var(--px)) calc(10 * var(--px));
-  border-radius: calc(6 * var(--px));
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  padding: var(--space-1) calc(12 * var(--px));
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   pointer-events: none;
   z-index: 3000;
@@ -1627,31 +1648,52 @@ section.projects {
   background: #4ade80;
 }
 
-@media (max-width: 767px) {
-  .site-footer {
-    --footer-scene-h: clamp(110px, 29vw, 155px);
-  }
-
-  .footer-inner {
-    /* Bottom padding reserves the runway .footer-scene's character walks
-       in. The stacked column layout below makes .footer-top itself much
-       taller than the desktop row layout, so the old 65.7px reserve left
-       far less clearance than .footer-scene's own height -- this scales
-       both together so the footer doesn't read as squished. */
-    padding: 16px 16px var(--footer-char-clearance) clamp(12.6px, 3.6vw, 16px);
-    min-height: 0;
-  }
-
+/* Too narrow for one row: the heading goes above, links left, email right */
+@media (max-width: 1024px) {
   .footer-top {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 28.8px;
+    align-items: stretch;
+    gap: var(--space-4);
   }
 
   .footer-actions {
+    justify-content: space-between;
+  }
+
+  /* Pulls the first link's text back onto the page edge */
+  .footer-nav {
+    margin-left: calc(-12 * var(--px));
+  }
+
+  .footer-nav a,
+  .footer-email-btn {
+    min-height: 44px; /* touch target */
+  }
+}
+
+@media (max-width: 767px) {
+  .footer-actions {
+    flex-direction: column;
     align-items: flex-start;
   }
 
+  /* Breaks the line at the divider instead of mid-phrase */
+  .footer-subtext-divider {
+    display: block;
+    height: 0;
+    visibility: hidden;
+  }
+}
+
+/* The smallest phones: the four links still end inside the page edge */
+@media (max-width: 350px) {
+  .footer-nav {
+    margin-left: -6px;
+  }
+
+  .footer-nav a {
+    padding: 0 6px;
+  }
 }
 
 /* ==========================================
@@ -1660,58 +1702,82 @@ section.projects {
    ========================================== */
 section.gallery-section {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 115vh;
   max-width: none;
-  padding: 0;
+  padding: var(--space-7) 0 var(--footer-gap);
   margin: 0;
   overflow: hidden;
+
+  /* Between photos. InfiniteGallery.jsx reads both from .gallery-keys. */
+  --gallery-gap-x: calc(28 * var(--px));
+  --gallery-gap-y: calc(40 * var(--px));
 }
 
+/* Heading on the left edge, drag hint on its baseline at the right edge */
 .gallery-intro {
-  flex: 0 0 auto;
-  /* 40px matches .site-header's own left inset, so the heading sits on the
-     same edge-anchored grid line as the nav/logo above it instead of at an
-     unrelated width-relative offset. */
-  padding: 3.5rem calc(40 * var(--px)) 1.25rem;
-  text-align: left;
-}
-
-.gallery-intro-text {
-  font-family: 'Newsreader', Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
-  color: var(--text-color);
-  letter-spacing: -0.005em;
-  max-width: 30ch;
-  margin: 0;
-  line-height: 1.2;
-  /* Balances the two wrapped lines instead of leaving a short, ragged
-     trailing line. */
-  text-wrap: balance;
-}
-
-.gallery-canvas-mount {
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: 0 var(--edge) var(--space-4);
+}
+
+.gallery-indicator {
+  color: var(--school-color);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  user-select: none;
+}
+
+/* Room for the gallery before its script loads, so the page doesn't jump when
+   it does: two photos' worth of height (4/3 + 2/3 of a column), two captions
+   and the gap. InfiniteGallery.jsx then sets the exact height from the photos
+   and captions themselves. */
+.gallery-canvas-mount {
+  --gallery-columns: 4; /* keep in step with columnsInView in InfiniteGallery.jsx */
+  --gallery-edge: max(var(--gutter), calc((100vw - var(--page-max)) / 2));
+  min-height: calc(
+    2 * (100vw - 2 * var(--gallery-edge) - (var(--gallery-columns) - 1) * var(--gallery-gap-x)) / var(--gallery-columns)
+    + 2 * (var(--space-1) + 1.35 * var(--text-xs)) + var(--gallery-gap-y)
+  );
 }
 
 .gallery-canvas {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
   width: 100%;
-  overflow: hidden;
+  /* Only the sides are cut, where photos run off the screen. Up and down are
+     never clipped, so a caption can't be sliced whatever the window does. */
+  overflow-x: clip;
+  overflow-y: visible;
   cursor: grab;
-  touch-action: none;
+  /* Vertical swipes scroll the page; sideways ones drag the photos. */
+  touch-action: pan-y;
   background: var(--bg-color);
 }
 
-.gallery-canvas:active {
+.gallery-canvas:active,
+.gallery-canvas:active .gallery-card-frame {
   cursor: grabbing;
+}
+
+/* The opening view's frame: page edge to page edge.
+   Holds the invisible per-photo buttons; see InfiniteGallery.jsx. */
+.gallery-keys {
+  position: absolute;
+  inset: 0 var(--edge);
+  gap: var(--gallery-gap-y) var(--gallery-gap-x);
+  pointer-events: none;
+}
+
+.gallery-keys button {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
 }
 
 .gallery-world {
@@ -1733,7 +1799,6 @@ section.gallery-section {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: calc(10 * var(--px));
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -1742,7 +1807,7 @@ section.gallery-section {
 .gallery-card-frame {
   width: 100%;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: var(--radius);
   border: 1px solid var(--card-border);
   background: var(--card-bg);
   /* Re-enable hit-testing just for the image frame (the card itself stays
@@ -1778,38 +1843,54 @@ section.gallery-section {
   transform: scale(1.08);
 }
 
+/* Photo reached with the Tab key (focus itself is on a .gallery-keys button) */
+.gallery-card-frame.is-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .gallery-card-caption {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  padding-top: var(--space-1); /* not a flex gap: the script measures this box */
   font-family: var(--font-sans);
-}
-
-.gallery-card-title {
-  font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0;
+  font-size: var(--text-xs);
+  line-height: 1.35;
   color: var(--school-color);
 }
 
-.gallery-indicator {
-  flex: 0 0 auto;
-  padding: calc(16 * var(--px)) 0;
-  text-align: center;
-  color: var(--school-color);
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: calc(1.4 * var(--px));
-  user-select: none;
-}
-
-@media (max-width: 767px) {
+/* Three columns (two on phones) instead of four, so the photos stand taller
+   relative to the window; see columnsInView in InfiniteGallery.jsx */
+@media (max-width: 1024px) {
   section.gallery-section {
-    height: 105vh;
+    --gallery-gap-x: 20px;
+    --gallery-gap-y: 32px;
   }
 
-  .gallery-intro {
-    padding: 2.5rem 1.25rem 1rem;
+  .gallery-canvas-mount {
+    --gallery-columns: 3;
+  }
+}
+
+@media (max-width: 599px) {
+  section.gallery-section {
+    --gallery-gap-x: 14px;
+  }
+
+  .gallery-canvas-mount {
+    --gallery-columns: 2;
+  }
+
+  .gallery-card-frame {
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* The longest caption takes a second line here: keep room for it as well */
+@media (max-width: 430px) {
+  .gallery-canvas-mount {
+    min-height: calc(
+      2 * (100vw - 2 * var(--gallery-edge) - var(--gallery-gap-x)) / 2
+      + 2 * var(--space-1) + 3 * 1.35 * var(--text-xs) + var(--gallery-gap-y)
+    );
   }
 }
 
@@ -1838,7 +1919,6 @@ section.gallery-section {
 
 .gallery-lightbox-stage {
   position: relative;
-  cursor: default;
 }
 
 /* Drag target for the swipe gesture (see the `drag="x"` motion.div in
@@ -1852,15 +1932,18 @@ section.gallery-section {
   position: absolute;
   inset: 0;
   touch-action: none;
+}
+
+.gallery-lightbox-slide-main {
   cursor: grab;
 }
 
-.gallery-lightbox-track:active {
+.gallery-lightbox-slide-main:active {
   cursor: grabbing;
 }
 
-/* No fixed box + object-fit here on purpose: the image is left to size
-   itself intrinsically (capped by maxW/maxH set inline from JS), so a
+/* No fixed box + object-fit here on purpose: the image's width is set inline
+   from its own proportions (the biggest that fits maxW/maxH), so a
    photo's own aspect ratio is exactly its rendered shape — no letterboxing,
    no filled background showing through around it. Centering is handled by
    transformTemplate in InfiniteGallery.jsx (translate(-50%, -50%) ahead of
@@ -1883,9 +1966,9 @@ section.gallery-section {
 
 .gallery-lightbox-photo {
   display: block;
-  width: auto;
-  height: auto;
-  border-radius: 8px;
+  height: auto; /* width comes from InfiniteGallery.jsx */
+  max-width: none;
+  border-radius: var(--radius);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   user-select: none;
   -webkit-user-drag: none;
@@ -1903,17 +1986,43 @@ section.gallery-section {
   top: 100%;
   left: 0;
   right: 0;
-  margin-top: 14px;
+  margin-top: var(--space-2);
   text-align: center;
   pointer-events: none;
 }
 
 .gallery-lightbox-title {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   color: rgba(248, 250, 252, 0.85);
+}
+
+/* The viewer is dark in both themes, so its colors are fixed, not themed */
+.gallery-lightbox-arrow,
+.gallery-lightbox-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(40px, calc(48 * var(--px)));
+  height: max(40px, calc(48 * var(--px)));
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* --accent is too dark to see on this backdrop in light mode */
+/* Focused only so the keyboard starts here; its buttons show their own ring */
+.gallery-lightbox:focus {
+  outline: none;
+}
+
+.gallery-lightbox button:focus-visible {
+  outline-color: #f8fafc;
+  border-radius: var(--radius-sm);
 }
 
 .gallery-lightbox-arrow {
@@ -1921,86 +2030,60 @@ section.gallery-section {
   top: 50%;
   z-index: 4;
   transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 /* SVG chevrons instead of the ‹ › glyphs — those characters aren't drawn
    centered within their own em box in most fonts, so flex-centering the
    button never actually centered the visible mark. An SVG path is centered
    on its viewBox, so this is centered for real. */
-.gallery-lightbox-arrow svg {
-  width: 20px;
-  height: 20px;
+.gallery-lightbox-arrow svg,
+.gallery-lightbox-close svg {
+  width: max(20px, calc(20 * var(--px)));
+  height: max(20px, calc(20 * var(--px)));
   display: block;
 }
 
-.gallery-lightbox-arrow:hover {
-  background: rgba(255, 255, 255, 0.18);
-  transform: translateY(-50%) scale(1.06);
-}
-
-.gallery-lightbox-arrow-prev {
-  right: 100%;
-  margin-right: 14px;
-}
-
-.gallery-lightbox-arrow-next {
-  left: 100%;
-  margin-left: 14px;
-}
-
-.gallery-lightbox-close {
-  position: fixed;
-  top: 24px;
-  right: 28px;
-  z-index: 1001;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
+.gallery-lightbox-arrow:hover,
 .gallery-lightbox-close:hover {
   background: rgba(255, 255, 255, 0.18);
 }
 
+.gallery-lightbox-arrow-prev {
+  right: 100%;
+  margin-right: var(--space-2);
+}
+
+.gallery-lightbox-arrow-next {
+  left: 100%;
+  margin-left: var(--space-2);
+}
+
+/* On the page edge, like everything else */
+.gallery-lightbox-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--edge);
+  z-index: 5;
+}
+
+/* Phones: the photo takes the full width, so the arrows move below it, side
+   by side at the bottom of the screen within thumb reach. */
 @media (max-width: 767px) {
   .gallery-lightbox-arrow {
-    width: 34px;
-    height: 34px;
-  }
-
-  .gallery-lightbox-arrow svg {
-    width: 15px;
-    height: 15px;
+    position: fixed; /* against the screen, not the photo stage */
+    top: auto;
+    bottom: var(--space-3);
+    transform: none;
   }
 
   .gallery-lightbox-arrow-prev {
-    margin-right: 8px;
+    right: 50%;
+    margin-right: calc(var(--space-1) / 2);
   }
 
   .gallery-lightbox-arrow-next {
-    margin-left: 8px;
+    left: 50%;
+    margin-left: calc(var(--space-1) / 2);
   }
 }
 

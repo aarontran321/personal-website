@@ -54,6 +54,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Coming back with the browser's Back button restores this page as it was
+  // left, with the dot already moved to the tab that was clicked.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) placeDotAt(nav.querySelector('.site-nav-link.active'), false);
+  });
+
+  // The links change width once the web font arrives
+  document.fonts?.ready.then(() => {
+    placeDotAt(nav.querySelector('.site-nav-link.active'), false);
+  });
+
   window.addEventListener('resize', () => {
     placeDotAt(nav.querySelector('.site-nav-link.active'), false);
   });
@@ -76,9 +87,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const tooltip = document.createElement('div');
   tooltip.className = 'cursor-tooltip';
   tooltip.textContent = 'Copy email';
+  tooltip.setAttribute('role', 'status');
   document.body.appendChild(tooltip);
 
+  // Kept whole on screen, even for a tap at the very edge of a phone
   function moveTooltipTo(x, y) {
+    const half = tooltip.offsetWidth / 2 + 8;
+    x = Math.min(Math.max(x, half), document.documentElement.clientWidth - half);
     tooltip.style.transform = `translate(${x}px, ${y}px) translate(-50%, -150%)`;
   }
 
@@ -98,12 +113,20 @@ document.addEventListener('DOMContentLoaded', () => {
       tooltip.classList.remove('active');
     });
 
-    copyBtn.addEventListener('click', () => {
+    copyBtn.addEventListener('click', (e) => {
       // The button itself never changes — only the floating tooltip reflects
       // the copied state. Updated immediately rather than waiting on the
       // clipboard promise, since that promise can fail to resolve (e.g. an
       // insecure context) and would otherwise leave the tooltip stuck.
       clearTimeout(resetTimeout);
+      // Pressed from the keyboard: there's no cursor to follow, so show the
+      // tooltip over the button itself.
+      const fromKeyboard = e.detail === 0;
+      if (fromKeyboard) {
+        const rect = copyBtn.getBoundingClientRect();
+        moveTooltipTo(rect.left + rect.width / 2, rect.top + rect.height / 4);
+        tooltip.classList.add('active');
+      }
       tooltip.textContent = 'Copied!';
       tooltip.classList.add('copied');
 
@@ -112,6 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       resetTimeout = setTimeout(() => {
+        // Touch and keyboard never fire mouseleave, so hide it here
+        if (fromKeyboard || !window.matchMedia('(hover: hover)').matches) {
+          tooltip.classList.remove('active');
+        }
         tooltip.textContent = 'Copy email';
         tooltip.classList.remove('copied');
       }, 2000);
@@ -121,19 +148,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ==========================================================
 // ABOUT PAGE — rotating "outside of..." activity phrase
-// The lead-in text is followed by a hard line break, and this phrase
-// always renders on that second line — never inline with the lead-in —
-// so the cross-fade every 2.5s doesn't reflow the paragraph.
+// The phrase is its own block under the lead-in. Each one carries a \n at
+// its natural halfway point: in a wide column CSS shows every phrase on
+// one line, in a narrow one it breaks every phrase at the \n, so they all
+// take the same number of lines and the swap never moves the page.
 // ==========================================================
 document.addEventListener('DOMContentLoaded', () => {
   const rotator = document.getElementById('aboutRotator');
   if (!rotator) return;
 
+  // Reduced motion: hold the first phrase (already in the HTML).
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const phrases = [
-    'playing volleyball with friends.',
-    'fishing in unique places.',
-    'exploring new coffee shops around the city.',
-    'tinkering with side projects and exploring new tech stacks.',
+    'playing volleyball\nwith friends.',
+    'fishing in\nunique places.',
+    'exploring new coffee shops\naround the city.',
+    'tinkering with side projects\nand exploring new tech stacks.',
   ];
   let index = 0;
 
@@ -189,7 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     link.addEventListener('mousemove', (e) => {
       const rect = link.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
+      // never further left than half the card, so it can't hang off the page
+      targetX = Math.max(e.clientX - rect.left, hoverCard.offsetWidth / 2);
     });
 
     link.addEventListener('mouseleave', () => {
@@ -244,80 +276,6 @@ document.addEventListener('DOMContentLoaded', () => {
   links.forEach((link) => {
     link.addEventListener('pointerenter', () => prefetch(link));
     link.addEventListener('touchstart', () => prefetch(link), { passive: true });
-  });
-});
-
-// ==========================================================
-// INFINITE FOOD GALLERY SLIDER ENGINE
-// ==========================================================
-document.addEventListener('DOMContentLoaded', () => {
-  const track = document.getElementById('sliderTrack');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  
-  if (!track || !prevBtn || !nextBtn) return; 
-
-  const originalCards = Array.from(track.children);
-  const totalOriginals = originalCards.length;
-  if (totalOriginals === 0) return;
-
-  originalCards.forEach(card => {
-    const cloneLast = card.cloneNode(true);
-    const cloneFirst = card.cloneNode(true);
-    track.appendChild(cloneLast);
-    track.insertBefore(cloneFirst, track.firstChild);
-  });
-
-  let currentIndex = totalOriginals;
-  const gap = 24;
-
-  function getCardWidth() {
-    return track.children[0].getBoundingClientRect().width;
-  }
-
-  function positionSlider(smooth = true) {
-    if (smooth) {
-      track.classList.add('smooth-transition');
-    } else {
-      track.classList.remove('smooth-transition');
-    }
-    
-    const cardWidth = getCardWidth();
-    const moveAmount = currentIndex * (cardWidth + gap);
-    track.style.transform = `translateX(-${moveAmount}px)`;
-  }
-
-  setTimeout(() => {
-    positionSlider(false);
-  }, 50);
-
-  nextBtn.addEventListener('click', () => {
-    currentIndex++;
-    positionSlider(true);
-
-    if (currentIndex >= totalOriginals * 2) {
-      setTimeout(() => {
-        currentIndex = totalOriginals;
-        positionSlider(false);
-      }, 400); 
-    }
-  });
-
-  prevBtn.addEventListener('click', () => {
-    currentIndex--;
-    positionSlider(true);
-
-    if (currentIndex < totalOriginals) {
-      setTimeout(() => {
-        currentIndex = (totalOriginals * 2) - 1;
-        positionSlider(false);
-      }, 400);
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    currentIndex = totalOriginals;
-    positionSlider(false);
   });
 });
 
@@ -473,6 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   lockTickerWidth();
+  // measure again once Geist has loaded; the fallback font is a different width
+  document.fonts?.ready.then(lockTickerWidth);
 
   let resizeTimeout;
   window.addEventListener('resize', () => {
