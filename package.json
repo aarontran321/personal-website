@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "optimize:model": "node scripts/optimize-model.mjs"
+    "optimize:model": "node scripts/optimize-model.mjs",
+    "check:layout": "node scripts/check-layout.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.4.4",
@@ -24,6 +25,7 @@
     "@gltf-transform/functions": "^4.5.0",
     "@vitejs/plugin-react": "^4.6.0",
     "meshoptimizer": "~1.2.0",
+    "playwright-core": "^1.66.0",
     "sharp": "^0.35.4",
     "vite": "^7.0.0"
   }
