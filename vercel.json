@@ -1,14 +1,14 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "aarontran.vercel.app"
         }
       ],
-      "destination": "https://www.aarontran.net/:path*",
+      "destination": "https://www.aarontran.net/$1",
       "permanent": true
     }
   ],
