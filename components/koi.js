@@ -604,35 +604,38 @@ export function initPond(hero) {
     lastFeed = now;
     const { x, y } = spot;
     noteFed();
-    const n = 5 + Math.floor(Math.random() * 3); // a small handful
+    // A small handful dropped from above: each pellet falls straight down onto
+    // its own spot, one just after another, and lands with a little splash.
+    const n = 5 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n && pellets.length < MAX_PELLETS; i++) {
-      const a = rand(0, Math.PI * 2);
-      const reach = (8 + 75 * Math.random() ** 1.5) * S; // denser near the middle
+      let tx = x, ty = y;
+      for (let tries = 0; tries < 6; tries++) {
+        const a = rand(0, Math.PI * 2);
+        const reach = (6 + 55 * Math.random() ** 1.5) * S; // denser near the middle
+        const cx = x + Math.cos(a) * reach, cy = y + Math.sin(a) * reach;
+        if (clearance(cx, cy) >= 10 && cx > 6 && cx < W - 6 && cy > 6 && cy < H - 6) { tx = cx; ty = cy; break; }
+      }
       pellets.push({
-        x, y, sx: x, sy: y,
-        tx: x + Math.cos(a) * reach, ty: y + Math.sin(a) * reach,
-        fly: 0, flyDur: rand(0.4, 0.95), landed: false, reach: false,
+        x: tx, y: ty,
+        delay: i === 0 ? 0 : rand(0.04, 0.4), fall: 0, fallDur: rand(0.42, 0.55),
+        landed: false, reach: false, first: i === 0,
         age: 0, life: rand(24, 32), seed: rand(0, 100),
       });
     }
-    ripples.push({ x, y, age: 0, life: 1.6, maxR: 70 * S });
   }
 
   function updatePellets(dt) {
     for (const p of pellets) {
       p.age += dt;
       if (!p.landed) {
-        // fly outward, easing to a stop; stop early rather than land on text
-        p.fly += dt;
-        const t = Math.min(1, p.fly / p.flyDur);
-        const e = 1 - (1 - t) ** 3;
-        const nx = p.sx + (p.tx - p.sx) * e, ny = p.sy + (p.ty - p.sy) * e;
-        if (clearance(nx, ny) < 10) p.fly = p.flyDur; // land where it is
-        else { p.x = nx; p.y = ny; }
-        if (p.fly >= p.flyDur) {
+        // falling: nothing to do but wait for it to hit the water
+        p.fall += dt;
+        if (p.fall >= p.delay + p.fallDur) {
           p.landed = true;
           p.reach = reachable(p.x, p.y);
-          if (Math.random() < 0.25) ripples.push({ x: p.x, y: p.y, age: 0, life: 0.6, maxR: 10 * S });
+          ripples.push(p.first
+            ? { x: p.x, y: p.y, age: 0, life: 1.4, maxR: 40 * S, a: 0.4 }
+            : { x: p.x, y: p.y, age: 0, life: 0.8, maxR: 13 * S, a: 0.35 });
         }
       } else {
         // float: a slow drift on the current
@@ -1359,20 +1362,31 @@ export function initPond(hero) {
     for (const p of pellets) {
       const col = Math.floor(p.x / CELL), row = Math.floor(p.y / CELL);
       if (isBlocked(col, row)) continue;
+      // height above the water while it falls: 1 when let go, 0 on the water,
+      // speeding up as it drops
+      let h = 0;
+      if (!p.landed) {
+        const t = (p.fall - p.delay) / p.fallDur;
+        if (t < 0) continue; // still in the hand
+        h = 1 - t * t;
+      }
       const fade = Math.min(1, (p.life - p.age) / (p.dying ? 0.8 : 3));
-      const fly = p.landed ? 1 : p.fly / p.flyDur;
-      const lift = p.landed ? 0 : Math.sin(fly * Math.PI) * 10 * S; // arc while airborne
-      const jx = Math.sin(time * 7 + p.seed) * 0.9 + Math.sin(time * 13 + p.seed * 2) * 0.4;
-      const jy = Math.cos(time * 6.3 + p.seed * 1.7) * 0.9;
-      const x = p.x + jx - ps / 2, y = p.y + jy - ps / 2;
-      ctx.globalAlpha = (dark ? 0.45 : 0.3) * fade;
+      const jx = p.landed ? Math.sin(time * 7 + p.seed) * 0.9 + Math.sin(time * 13 + p.seed * 2) * 0.4 : 0;
+      const jy = p.landed ? Math.cos(time * 6.3 + p.seed * 1.7) * 0.9 : 0;
+      // closer to the eye up high: bigger, and higher up the screen; its
+      // shadow waits on the water below, small and faint, firming up as it lands
+      const sz = Math.round(ps * (1 + 0.9 * h));
+      const x = p.x + jx, y = p.y + jy;
+      ctx.globalAlpha = (dark ? 0.45 : 0.3) * fade * (1 - 0.6 * h);
       ctx.fillStyle = dark ? "#000000" : "#94a3b8";
-      ctx.fillRect(Math.round(x + 2 + lift * 0.3), Math.round(y + 3 + lift * 0.6), ps, ps);
-      ctx.globalAlpha = fade;
+      ctx.fillRect(Math.round(x - ps / 2 + 2), Math.round(y - ps / 2 + 3), ps, ps);
+      const lift = h * 34 * S;
+      const px = Math.round(x - sz / 2 - lift * 0.35), py = Math.round(y - sz / 2 - lift);
+      ctx.globalAlpha = fade * (1 - 0.2 * h);
       ctx.fillStyle = "#8a5520";
-      ctx.fillRect(Math.round(x), Math.round(y - lift), ps, ps);
+      ctx.fillRect(px, py, sz, sz);
       ctx.fillStyle = "#c58a45";
-      ctx.fillRect(Math.round(x), Math.round(y - lift), Math.ceil(ps / 2), Math.ceil(ps / 2));
+      ctx.fillRect(px, py, Math.ceil(sz / 2), Math.ceil(sz / 2));
     }
 
     drawBubbles(dark);
