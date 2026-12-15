@@ -1379,44 +1379,42 @@ export function initPond(hero) {
     ctx.globalAlpha = 1;
   }
 
-  // Eating bubbles, in ASCII: `.` -> `o` -> `O` as they swell and rise, then
-  // `*` as they pop, with `'` specks flying out. Snapped to the tile grid,
-  // white with only a faint edge.
+  // Eating bubbles, drawn as little pixel sprites on the same tile grid as the
+  // koi and the feed: a single tile that opens into a small ring, then pops
+  // into four specks. Soft and translucent so they don't outshine the koi.
+  const BUBBLE = [
+    [[0, 0]], // a speck
+    [[0, -1], [-1, 0], [1, 0], [0, 1]], // small ring
+  ];
   function drawBubbles(dark) {
-    const ink = dark ? "#e2e8f0" : "#475569";
-    const at = (x, y, ch, px, alpha) => {
-      const col = Math.floor(x / CELL), row = Math.floor(y / CELL);
-      if (isBlocked(col, row)) return;
-      ctx.font = `bold ${px}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      const x0 = (col + 0.5) * CELL, y0 = (row + 0.5) * CELL;
-      ctx.globalAlpha = alpha * 0.25;
-      ctx.strokeText(ch, x0, y0); // barely-there edge so white still shows on white
-      ctx.globalAlpha = alpha;
-      ctx.fillText(ch, x0, y0);
+    const rim = dark ? "#cbd5e1" : "#f4f7f5";
+    const shade = dark ? "#000000" : "#64748b";
+    const sz = CELL - 0.5; // same hairline gap as the koi tiles
+    const put = (col, row, color, a) => {
+      if (a < 0.02 || isBlocked(col, row)) return;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = color;
+      ctx.fillRect(col * CELL, row * CELL, sz, sz);
     };
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1;
-    ctx.lineJoin = "round";
-    ctx.fillStyle = "#ffffff";
+    const sprite = (cells, c0, r0, a) => {
+      for (const [dc, dr] of cells) put(c0 + dc + 1, r0 + dr + 1, shade, (dark ? 0.2 : 0.08) * a);
+      for (const [dc, dr] of cells) put(c0 + dc, r0 + dr, rim, (dark ? 0.45 : 0.6) * a);
+    };
     for (const b of bubbles) {
       if (b.age < 0) continue;
       const p = b.age / b.life;
-      const big = Math.round(b.size * 1.9); // glyph size, px
-      if (p < 0.2) at(b.x, b.y, ".", big, 0.9);
-      else if (p < 0.45) at(b.x, b.y, "o", big, 0.95);
-      else if (p < 0.75) at(b.x, b.y, "O", big, 1);
+      const c0 = Math.round(b.x / CELL), r0 = Math.round(b.y / CELL);
+      if (p < 0.3) sprite(BUBBLE[0], c0, r0, 0.8);
+      else if (p < 0.75) sprite(BUBBLE[1], c0, r0, 1);
       else {
-        const q = (p - 0.75) / 0.25;
-        if (q < 0.4) at(b.x, b.y, "*", big, 1);
-        const rr = CELL * (1 + q * 1.5);
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-          at(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr, "'", big, 0.85 * (1 - q));
-        }
+        // pop: four specks drift a tile out and fade
+        const q = (p - 0.75) / 0.25, d = q < 0.5 ? 1 : 2;
+        sprite([[-d, -d], [d, -d], [-d, d], [d, d]], c0, r0, 0.7 * (1 - q));
       }
     }
-    ctx.font = `${GLYPH_PX}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   }
+
+
 
   // ---- loop & lifecycle ---------------------------------------------------
   let obstacleTimer = 0;
