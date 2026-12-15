@@ -115,104 +115,102 @@ export function minnows(api, count = 16) {
 }
 
 // ---- lily pads ----------------------------------------------------------------
-// Round pads with a notch, veins in ASCII and the odd lotus flower. They drift
-// slowly and turn, and the koi swim underneath.
-export function lilyPads(api, count = 0) {
-  // count 0 = automatic: a few on wide screens, fewer on half screens
+// Round pads with a notch, veins in ASCII and the odd lotus flower. They float
+// slowly left to right across the pond, each turning in a slow circle, and
+// wrap round to the left once they've drifted off the far edge. They don't
+// steer around the text: like everything else on the pond they slip under it
+// and are hidden there until they come out the other side. The koi swim
+// underneath them.
+export function lilyPads(api) {
   const pads = [];
   const self = { on: true, update, drawOver };
-  let lastW = 0, lastH = 0, checkT = 0;
-  // A set layout rather than random scatter: four pads in an evenly spaced,
-  // loose diagonal down the right-hand side of the pond (fractions of the pond's
-  // width and height), the second and fourth with a lotus. Narrower screens use
-  // fewer of them; phones get none, since the text covers nearly all the water.
-  const SPOTS = {
-    a: [0.915, 0.24], // top right
-    b: [0.77, 0.44], // middle
-    c: [0.645, 0.75], // lower left of the group
-    d: [0.87, 0.87], // bottom right
-  };
+  const GOLDEN = 0.618034;
+  let lastW = 0, lastH = 0, slots = 0;
   // by how wide the window looks on screen, so browser zoom doesn't change it
   const viewW = () => api.viewW || api.W;
-  const layout = () => {
-    const W = viewW();
-    if (W >= 1100) return ["a", "b", "c", "d"];
-    if (W >= 820) return ["a", "b", "d"];
-    if (W >= 600) return ["b", "d"];
-    return [];
+  // a couple on phones and half-screen windows, up to five on wide screens
+  const wanted = () => {
+    const W = viewW(), H = api.H / Math.max(api.W / viewW(), 1e-6);
+    let n = W >= 1700 ? 5 : W >= 1250 ? 4 : W >= 800 ? 3 : 2;
+    if (H < 560) n = Math.max(2, n - 1); // short windows: fewer lanes fit
+    return n;
   };
   // pads get smaller as the window narrows (on top of the pond's own scale)
-  const padScale = () => api.S * Math.min(1.1, Math.max(0.72, viewW() / 1400));
+  const padScale = () => api.S * Math.min(1.1, Math.max(0.75, viewW() / 1400));
+  const speed = () => 11 * api.S; // px a second: about two minutes to cross a wide screen
+  const margin = () => 24 * api.S;
 
-  // Each pad goes at its spot, or if text is in the way, the nearest clear
-  // point around it: well away from the text and the other pads.
-  function findSpot(name, size, skip) {
-    const S = api.S, W = api.W, H = api.H;
-    const [fx, fy] = SPOTS[name];
-    const r = size * padScale();
-    const m = r + 18 * S;
-    const ax = fx * W, ay = fy * H;
-    const ok = (x, y) =>
-      x > m && x < W - m && y > api.topBound + r + 40 * S && y < H - r - 30 * S &&
-      api.clearance(x, y) >= r + 36 * S &&
-      !pads.some((p) => p !== skip && p.zone !== name && !p.gone && p.target &&
-        Math.hypot(p.target.x - x, p.target.y - y) < p.target.r + r + 50 * S);
-    if (ok(ax, ay)) return { x: ax, y: ay, r };
-    for (let ring = 1; ring <= 12; ring++) {
-      const d = ring * 14 * S;
-      for (let k = 0; k < 16; k++) {
-        const t = (k / 16) * TAU;
-        const x = ax + Math.cos(t) * d, y = ay + Math.sin(t) * d;
-        if (ok(x, y)) return { x, y, r };
-      }
-    }
-    return null; // no room near this spot on this screen: leave it out
-  }
-
-  function newPad(zone) {
+  // Each pad keeps its place as fractions: u along its drift (0 = just off the
+  // left edge, 1 = just off the right) and its lane, top to bottom. So when the
+  // window is resized everything stays where it was, relatively.
+  function newPad(u, v, flower) {
     return {
-      zone, size: api.rand(27, 33), r: 0, x: 0, y: 0, home: null, target: null,
-      a: api.rand(0, TAU), spin: api.rand(-0.04, 0.04),
-      notch: api.rand(0.35, 0.55), seed: api.rand(0, 100),
-      flower: zone === "b" || zone === "d", hue: Math.random(), f: 0,
+      u, lane: v, v, size: api.rand(27, 33), r: 0, x: -1e4, y: -1e4,
+      a: api.rand(0, TAU), spin: (Math.random() < 0.5 ? -1 : 1) * api.rand(0.05, 0.08),
+      notch: api.rand(0.35, 0.55), seed: api.rand(0, 100), hue: Math.random(),
+      flower, f: 0, gone: false,
     };
   }
 
-  // Work out where every pad belongs for the current window. Pads that are
-  // already showing glide there and resize (so dragging the window edge moves
-  // them along smoothly); new ones fade in; ones with no room fade out.
-  function layoutPads() {
-    const want = layout();
-    for (const p of pads) if (!want.includes(p.zone)) p.gone = true;
-    for (const z of want) if (!pads.some((p) => p.zone === z && !p.gone)) pads.push(newPad(z));
-    for (const p of pads) {
-      if (p.gone) continue;
-      const spot = findSpot(p.zone, p.size, p);
-      if (!spot) { p.gone = true; continue; }
-      p.target = spot;
-      if (!p.home) { p.home = { x: spot.x, y: spot.y }; p.r = spot.r; }
+  // Evenly spaced lanes, top to bottom. When the count changes, pads keep
+  // their order down the pond and glide to their new lanes. They all drift at
+  // one speed, so they never catch up with each other.
+  function assignLanes(snap) {
+    const live = pads.filter((p) => !p.gone).sort((a, b) => a.v - b.v);
+    live.forEach((p, i) => { p.lane = (i + 0.5) / live.length; if (snap) p.v = p.lane; });
+  }
+
+  // the spot furthest (round the loop) from every pad already there
+  function freeU() {
+    const us = pads.filter((p) => !p.gone).map((p) => p.u);
+    if (!us.length) return Math.random();
+    let best = 0, bestD = -1;
+    for (let k = 0; k < 48; k++) {
+      const u = k / 48;
+      const d = Math.min(...us.map((o) => { const x = Math.abs(o - u) % 1; return Math.min(x, 1 - x); }));
+      if (d > bestD) { bestD = d; best = u; }
     }
+    return best;
+  }
+
+  // Match the number of pads to the window. Extra ones fade away; new ones
+  // fade in at the emptiest point along the drift, and the lanes re-space.
+  function layoutPads() {
+    const want = wanted();
+    const live = pads.filter((p) => !p.gone);
+    if (live.length > want) {
+      // let go of the ones furthest along first
+      live.sort((a, b) => b.u - a.u).slice(0, live.length - want).forEach((p) => { p.gone = true; });
+    }
+    // first load: scatter them across the pond, in shuffled lanes so neighbours
+    // across aren't neighbours down; later ones join at the emptiest spot
+    const SHUFFLE = [0, 0.6, 0.25, 0.85, 0.45];
+    for (let i = live.length; i < want; i++) {
+      const flowers = pads.filter((p) => !p.gone && p.flower).length;
+      const n = pads.filter((p) => !p.gone).length;
+      pads.push(slots ? newPad(freeU(), Math.random(), flowers < Math.floor((n + 1) / 2))
+        : newPad((i * GOLDEN + 0.15) % 1, SHUFFLE[i % 5] + i * 0.01, i % 2 === 1));
+    }
+    if (want !== slots) assignLanes(!slots);
+    slots = want;
     lastW = api.W; lastH = api.H;
   }
 
   function update(dt) {
     if (!api.W) return;
     if (api.W !== lastW || api.H !== lastH) layoutPads();
-    // every so often: check the text hasn't reflowed onto a pad
-    checkT -= dt;
-    if (checkT <= 0) { checkT = 1; layoutPads(); }
-    const t = api.time, ease = 1 - Math.exp(-dt * 6);
+    const t = api.time, ps = padScale(), m = margin();
+    const top = api.topBound, ease = 1 - Math.exp(-dt * 0.8), grow = 1 - Math.exp(-dt * 4);
     for (const p of pads) {
-      p.f = p.gone ? Math.max(0, p.f - dt / 0.6) : Math.min(1, p.f + dt / 1.2); // fade in / out
-      if (p.target) {
-        p.home.x += (p.target.x - p.home.x) * ease;
-        p.home.y += (p.target.y - p.home.y) * ease;
-        p.r += (p.target.r - p.r) * ease;
-      }
+      p.f = p.gone ? Math.max(0, p.f - dt / 1.5) : Math.min(1, p.f + dt / 2); // fade in / out
+      p.r += (p.size * ps - p.r) * (p.r ? grow : 1);
+      p.v += (p.lane - p.v) * ease; // glide to a new lane when the count changes
+      const span = api.W + 2 * (p.r + m);
+      p.u = (p.u + speed() * dt / span) % 1;
       p.a += p.spin * dt;
-      // bob gently around its spot rather than wandering off
-      p.x = p.home.x + Math.sin(t * 0.13 + p.seed) * 6 * api.S;
-      p.y = p.home.y + Math.cos(t * 0.11 + p.seed * 1.3) * 5 * api.S;
+      const y0 = top + p.r + m, y1 = api.H - p.r - m;
+      p.x = p.u * span - p.r - m;
+      p.y = (y1 > y0 ? y0 + p.v * (y1 - y0) : (top + api.H) / 2) + Math.cos(t * 0.11 + p.seed * 1.3) * 4 * api.S;
     }
     for (let i = pads.length - 1; i >= 0; i--) if (pads[i].gone && pads[i].f === 0) pads.splice(i, 1);
   }
@@ -224,8 +222,8 @@ export function lilyPads(api, count = 0) {
     const vein = dark ? "#a7d18f" : "#3f6b33";
     const shadow = dark ? "#000000" : "#64748b";
     for (const p of pads) {
-      if (!p.home) continue;
       const f = p.f;
+      if (f < 0.01) continue;
       const c0 = Math.floor((p.x - p.r) / C), c1 = Math.ceil((p.x + p.r) / C);
       const r0 = Math.floor((p.y - p.r) / C), r1 = Math.ceil((p.y + p.r) / C);
       // soft shadow on the water, down and to the right
