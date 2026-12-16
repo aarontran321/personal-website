@@ -1057,8 +1057,16 @@ export function initPond(hero) {
         if (ridge) c = mixA(c, [20, 18, 18], 0.16);
         const i = (si * PAT_T + tj) * 5;
         if (opt.vivid) c = vivid(c);
+        // On a light page the pale koi parts are nearly the page colour, so
+        // they get a touch more colour and much stronger shading toward the
+        // flanks. That rim is what keeps a white koi's outline readable.
+        else if (!dark) {
+          const l = lum(c) * 255;
+          c = c.map((v) => clamp(l + (v - l) * 1.35 - 6, 0, 255));
+          if (l > 200) c = mixA(c, [196, 188, 178], 0.22); // whites to a soft warm grey
+        }
         tab[i] = c[0]; tab[i + 1] = c[1]; tab[i + 2] = c[2];
-        tab[i + 3] = (lum(c) > 0.7 ? 0.3 : 0.4) * (opt.vivid ? 0.55 : 1);
+        tab[i + 3] = (lum(c) > 0.6 ? (dark ? 0.3 : 0.65) : (dark ? 0.4 : 0.5)) * (opt.vivid ? 0.55 : 1);
         tab[i + 4] = ridge ? 1 : 0;
       }
     }
@@ -1200,7 +1208,7 @@ export function initPond(hero) {
             let cr = tab[ti * 5] + (60 - tab[ti * 5]) * sh;
             let cg = tab[ti * 5 + 1] + (52 - tab[ti * 5 + 1]) * sh;
             let cb = tab[ti * 5 + 2] + (48 - tab[ti * 5 + 2]) * sh;
-            if (depth > 0.7 && !opt.vivid) {
+            if (depth > 0.7 && !opt.vivid && dark) {
               const w = (depth - 0.7) * 0.4;
               cr += (255 - cr) * w; cg += (255 - cg) * w; cb += (255 - cb) * w;
             }
@@ -1307,7 +1315,7 @@ export function initPond(hero) {
     const deepTint = dark ? [40, 52, 70] : [150, 172, 196]; // murky blue-grey
     // on narrow screens the text covers most of the pond, so "deep" koi stay
     // more visible there (they're behind the text, so it stays readable)
-    const deepDim = 0.6 + 0.26 * clamp((VW - 700) / 500, 0, 1);
+    const deepDim = (0.6 + 0.26 * clamp((VW - 700) / 500, 0, 1)) * (dark ? 1 : 0.85);
 
     // tile colours -> one pixel each
     tileBuf.fill(0);
@@ -1316,8 +1324,8 @@ export function initPond(hero) {
       tileBuf[i] = c[0]; tileBuf[i + 1] = c[1]; tileBuf[i + 2] = c[2]; tileBuf[i + 3] = a * 255;
     };
     // soft tile shadow, offset like light from the upper left
-    const shadowRGB = dark ? [0, 0, 0] : [148, 163, 184];
-    const shadowA = dark ? 0.28 : 0.14;
+    const shadowRGB = dark ? [0, 0, 0] : [100, 116, 139];
+    const shadowA = dark ? 0.28 : 0.24;
     for (const [key, c] of cells) {
       if (c.kind !== "body") continue;
       const col = key & 0xffff, row = key >>> 16;
