@@ -784,8 +784,14 @@ export function initPond(hero) {
     // fixed turning radius: turn rate scales with speed (slow koi turn slowly)
     // wide, graceful turns: the circle is a few body-widths across, never a spin
     const near = food ? clamp(goalD / (120 * S), 0.55, 1) : 1; // tighten up on the final approach
-    const maxTurn = clamp(k.speed / (70 * S * k.turnR * near), 0.35, 1.8) * dt;
-    k.heading += clamp(diff, -maxTurn, maxTurn) + Math.sin(time * k.wobF + k.wobA * 40) * k.wobA * dt;
+    // A koi can't flick its heading round: it bends into a turn and out of one.
+    // So steering sets the turn *rate* it wants (gentler the closer it is to
+    // facing the goal, so it eases out instead of snapping straight), and the
+    // actual rate catches up gradually, like a body with weight.
+    const maxRate = clamp(k.speed / (70 * S * k.turnR * near), 0.35, 1.8);
+    const wantRate = clamp(diff * (food ? 2.6 : 1.6), -maxRate, maxRate);
+    k.turn = (k.turn || 0) + (wantRate - (k.turn || 0)) * (1 - Math.exp(-dt * (food ? 5 : 3)));
+    k.heading += (k.turn + Math.sin(time * k.wobF + k.wobA * 40) * k.wobA) * dt;
 
     // burst-and-glide: tail beats hard to speed up, then the koi coasts
     let vmax, demand;
@@ -811,6 +817,8 @@ export function initPond(hero) {
     k.beat += (demand - k.beat) * Math.min(1, dt * 3);
     const accel = k.beat * vmax * 1.25 - k.speed;
     k.speed = Math.max(8 * S, k.speed + accel * dt * (accel > 0 ? 1.1 : 0.35));
+    // turning bleeds off a little speed, the way water drags on a bent body
+    k.speed *= 1 - Math.min(0.5, Math.abs(k.turn) * 0.22) * dt;
     head.x += Math.cos(k.heading) * k.speed * dt;
     head.y += Math.sin(k.heading) * k.speed * dt;
     pushOut(head, envelope(0));
