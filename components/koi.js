@@ -48,7 +48,7 @@ export function initPond(hero) {
     rippleScale: 1, // size/spacing of cursor ripples relative to the page
     seams: true, // 1px gaps between tiles (off for tiny tiles, where they'd eat the detail)
     textSel: ".hero-title, .edu-line, .hero-bullets li", // text the koi treat as obstacles
-    boxSel: ".exp-card, .inline-highlight, .bullet-tag, .tag-circle, .scroll-indicator",
+    boxSel: ".inline-highlight, .bullet-tag, .tag-circle, .scroll-indicator",
     ...JSON.parse(hero.dataset.koi || "{}"),
   };
   // ---- tunables -----------------------------------------------------------
