@@ -82,8 +82,8 @@
   --space-6: calc(96 * var(--px));
   --space-7: calc(144 * var(--px)); /* between page sections */
 
-  /* Last content to footer, and the footer's links row to its copyright line.
-     The footer's own top and bottom padding is the tighter --space-4. */
+  /* Last content to footer. Inside the footer, the links row to the copyright
+     line is the tighter --space-5 and the band's own padding --space-4. */
   --footer-gap: var(--space-6);
 
   --radius: calc(14 * var(--px));      /* media, cards */
@@ -1424,7 +1424,9 @@ section.projects {
 
 .footer-top {
   display: flex;
-  align-items: baseline;
+  /* Centered on the heading's letters (it is trimmed to cap height), so the
+     links and email sit level with "Let's get connected!", not on its baseline */
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-4);
@@ -1437,7 +1439,7 @@ section.projects {
 }
 
 .footer-subtext {
-  margin-top: var(--footer-gap); /* the koi's open water */
+  margin-top: var(--space-5); /* the koi's open water */
   text-box: trim-both cap alphabetic;
   font-size: var(--text-xs);
   line-height: 1.5;

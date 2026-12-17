@@ -119,8 +119,10 @@ function inspect({ afterDrag }) {
   const box = (q) => document.querySelector(q).getBoundingClientRect();
   const footer = box(".site-footer");
   const contentEnd = Math.max(...[...document.querySelectorAll(".bento-card, .gallery-canvas, .trail-controls")].map((el) => el.getBoundingClientRect().bottom));
-  const gaps = [footer.top - contentEnd, box(".footer-subtext").top - box(".footer-top").bottom];
-  if (Math.max(...gaps) - Math.min(...gaps) > 12) problems.push(`uneven gaps around the footer: ${gaps.map(Math.round).join(", ")}px`);
+  // Above the footer is --footer-gap; inside it, links row to copyright is the tighter --space-5
+  const space = (v) => { const d = document.body.appendChild(document.createElement("div")); d.style.height = `var(${v})`; const h = d.getBoundingClientRect().height; d.remove(); return h; };
+  const gaps = [[footer.top - contentEnd, space("--footer-gap")], [box(".footer-subtext").top - box(".footer-top").bottom, space("--space-5")]];
+  if (gaps.some(([got, want]) => Math.abs(got - want) > 12)) problems.push(`footer gaps off: ${gaps.map(([g, w]) => `${Math.round(g)} (want ${Math.round(w)})`).join(", ")}px`);
   const pads = [box(".footer-top").top - footer.top, footer.bottom - box(".footer-subtext").bottom];
   if (Math.abs(pads[0] - pads[1]) > 12) problems.push(`uneven footer padding, top and bottom: ${pads.map(Math.round).join(", ")}px`);
 
