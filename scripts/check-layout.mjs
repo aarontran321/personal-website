@@ -108,8 +108,8 @@ function inspect({ afterDrag }) {
   }
   if (afterDrag) return [...new Set(problems)];
 
-  // One left edge for everything
-  const edges = [".site-name", ".hero-title", "#projectsHeading", ".bento-card", ".about-hero-title", ".gallery-section h2", ".footer-heading"]
+  // One left edge for everything (the home hero text is centred on purpose)
+  const edges = [".site-name", "#projectsHeading", ".bento-card", ".about-hero-title", ".gallery-section h2", ".footer-heading"]
     .map((q) => [q, document.querySelector(q)?.getBoundingClientRect().left])
     .filter(([, x]) => x !== undefined);
   for (const [q, x] of edges) if (Math.abs(x - edges[0][1]) > 1) problems.push(`${q} starts at ${x.toFixed(1)}px, the header at ${edges[0][1].toFixed(1)}px`);

@@ -188,6 +188,12 @@ html, body {
   background: var(--bg-color);
   /* top padding gives way first on short windows, so the list still fits */
   padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) var(--edge) calc(120 * var(--px));
+  /* The hero text sits in a centred column instead of on the page edge, so it
+     doesn't hug the left side of wide or zoomed-out windows. The column grows
+     with the window (68vw) but never drops below 1180px while there's room;
+     on narrow screens it falls back to the normal gutter. */
+  --hero-col: min(100% - 2 * var(--gutter), max(calc(1180 * var(--px)), 68vw));
+  padding-inline: max(var(--gutter), (100% - var(--hero-col)) / 2);
   gap: calc(60 * var(--px));
 }
 
@@ -690,7 +696,7 @@ html, body {
   }
 
   .hero {
-    padding: 112px var(--edge) 150px;
+    padding-block: 112px 150px;
   }
 
   .hero-meta {
