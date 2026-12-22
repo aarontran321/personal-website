@@ -152,12 +152,14 @@ export function lilyPads(api) {
     };
   }
 
-  // Evenly spaced lanes, top to bottom. When the count changes, pads keep
-  // their order down the pond and glide to their new lanes. They all drift at
-  // one speed, so they never catch up with each other.
+  // Evenly spaced lanes running the full height: the top one just under the
+  // header, the bottom one near the bottom of the pond. When the count changes,
+  // pads keep their order down the pond and glide to their new lanes. They all
+  // drift at one speed, so they never catch up with each other.
   function assignLanes(snap) {
     const live = pads.filter((p) => !p.gone).sort((a, b) => a.v - b.v);
-    live.forEach((p, i) => { p.lane = (i + 0.5) / live.length; if (snap) p.v = p.lane; });
+    const n = live.length;
+    live.forEach((p, i) => { p.lane = n > 1 ? i / (n - 1) : 0.5; if (snap) p.v = p.lane; });
   }
 
   // the spot furthest (round the loop) from every pad already there
@@ -189,7 +191,7 @@ export function lilyPads(api) {
       const flowers = pads.filter((p) => !p.gone && p.flower).length;
       const n = pads.filter((p) => !p.gone).length;
       pads.push(slots ? newPad(freeU(), Math.random(), flowers < Math.floor((n + 1) / 2))
-        : newPad((i * GOLDEN + 0.15) % 1, SHUFFLE[i % 5] + i * 0.01, i % 2 === 1));
+        : newPad(0.12 + 0.8 * ((i * GOLDEN + 0.15) % 1), SHUFFLE[i % 5] + i * 0.01, i % 2 === 1));
     }
     if (want !== slots) assignLanes(!slots);
     slots = want;
