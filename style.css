@@ -861,28 +861,26 @@ html, body {
 /* ==========================================
    ABOUT PAGE — HERO
    ========================================== */
-/* Text starts on the page edge, portrait ends on the opposite one, and the
-   text is centered against the portrait's height. The portrait also shrinks
-   with short windows so the whole of it shows without scrolling. */
+/* The title stays on the left page edge. On a wide window the rotating
+   line sits on the right edge, where the portrait used to be, and keeps
+   cycling. Narrower windows stack the same copy in reading order. */
 section.about-hero {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    min(calc(640 * var(--px)), 42%, max(calc(380 * var(--px)), (100vh - 220 * var(--px)) * 0.8));
-  align-items: center;
-  gap: var(--space-5);
+  grid-template-columns: minmax(22rem, 1fr) minmax(18rem, 32rem);
+  grid-template-areas:
+    "title aside"
+    "study aside"
+    "close aside"
+    "contact aside";
+  column-gap: var(--space-6);
+  row-gap: var(--space-3);
+  align-items: start;
   /* same top offset as the home hero */
-  padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) var(--edge) var(--space-5);
-}
-
-.about-hero-text {
-  container: about-text / inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  padding: clamp(calc(100 * var(--px)), 14vh, calc(140 * var(--px))) var(--edge) var(--space-4);
 }
 
 .about-hero-title {
+  grid-area: title;
   /* same setting as the home hero's .hero-title */
   margin-bottom: var(--space-1);
   font-family: var(--font-serif);
@@ -898,12 +896,28 @@ section.about-hero {
   color: var(--accent);
 }
 
+.about-hero-study { grid-area: study; }
+.about-hero-close { grid-area: close; }
+
+.about-hero-aside {
+  grid-area: aside;
+  container: about-text / inline-size;
+  align-self: center;
+  justify-self: end;
+  width: 100%;
+  max-width: 32rem;
+}
+
 .about-hero-paragraph {
   max-width: 50ch; /* ch is the width of a 0: about 65 real characters */
   font-size: var(--text-lg);
   line-height: 1.6;
   text-wrap: pretty;
   color: var(--school-color);
+}
+
+.about-hero-aside .about-hero-paragraph {
+  max-width: none;
 }
 
 /* The rotating phrase, in the headline's voice. Every phrase has a line
@@ -916,27 +930,18 @@ section.about-hero {
   font-family: var(--font-serif);
   font-style: italic;
   /* title size, easing down on phones so half a phrase always fits */
-  font-size: min(var(--text-title), 7.4vw);
-  line-height: 1.2;
+  font-size: min(var(--text-heading), 7.4vw);
+  line-height: 1.15;
   white-space: pre-line;
   color: var(--text-color);
   transition: opacity 0.25s ease;
 }
 
-/* Desktop: always one line, stepping down a little where the column is narrow */
-@media (min-width: 1025px) {
+/* The aside is a fixed column, so the longest phrase can stay on two lines
+   and the swap never changes the block's height. */
+@media (min-width: 1101px) {
   .about-hero-rotator {
-    font-size: min(var(--text-title), 4.7cqi);
-    white-space: nowrap;
-  }
-}
-
-/* --text-title is a smaller step here, so one line fits a narrower column */
-@media (max-width: 1024px) {
-  @container about-text (min-width: 38rem) {
-    .about-hero-rotator {
-      white-space: nowrap;
-    }
+    font-size: min(var(--text-heading), 7.4cqi);
   }
 }
 
@@ -945,6 +950,7 @@ section.about-hero {
 }
 
 .about-hero-contact-row {
+  grid-area: contact;
   display: flex;
   flex-wrap: wrap;
   gap: calc(12 * var(--px));
@@ -977,37 +983,23 @@ section.about-hero {
   color: var(--school-color);
 }
 
-/* The 3:4 source loses a little sky; both figures stay whole. */
-.about-hero-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 80%;
-  border-radius: var(--radius);
-}
-
-/* Wide windows: a square crop fills the space a portrait would leave empty
-   between itself and the text. Never taller than the window. */
-@media (min-width: 1200px) {
-  section.about-hero {
-    grid-template-columns:
-      minmax(0, 1fr)
-      min(50%, max(calc(380 * var(--px)), 100vh - 220 * var(--px)));
-  }
-
-  .about-hero-image {
-    aspect-ratio: 1;
-    object-position: 50% 62%;
-  }
-}
-
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   section.about-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
+    grid-template-areas:
+      "title"
+      "study"
+      "aside"
+      "close"
+      "contact";
+    row-gap: var(--space-3);
     padding-top: 112px;
+  }
+
+  .about-hero-aside {
+    justify-self: start;
+    max-width: 36rem;
+    align-self: start;
   }
 }
 
@@ -1020,14 +1012,6 @@ section.about-hero {
   .about-hero .footer-email-btn {
     padding: 0 12px;
     gap: 8px;
-  }
-}
-
-/* Tablet: full width would make a portrait crop taller than the screen */
-@media (min-width: 600px) and (max-width: 900px) {
-  .about-hero-image {
-    aspect-ratio: 5 / 4;
-    object-position: 50% 48%;
   }
 }
 
@@ -1622,7 +1606,9 @@ section.projects {
 section.gallery-section {
   position: relative;
   max-width: none;
-  padding: var(--space-7) 0 var(--footer-gap);
+  /* The intro is shorter now that the portrait is gone, so the infinite
+     gallery starts sooner and is the picture of the page. */
+  padding: var(--space-6) 0 var(--footer-gap);
   margin: 0;
   overflow: hidden;
 

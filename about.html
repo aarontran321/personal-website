@@ -37,62 +37,52 @@
 </header>
 
 <!-- ============================================================
-     ABOUT — text on the left page edge, portrait on the right one
-     (one column on tablets and phones)
+     ABOUT — current copy, with the rotating line holding the
+     right page edge. The portrait is gone; the infinite gallery
+     below is the page's picture. One column on tablets and phones.
      ============================================================ -->
 <section class="about-hero">
 
-  <!-- Text column -->
-  <div class="about-hero-text">
+  <h1 class="about-hero-title">
+    Hi there, I&rsquo;m <em>Aaron.</em>
+  </h1>
 
-    <h1 class="about-hero-title">
-      Hi there, I&rsquo;m <em>Aaron.</em>
-    </h1>
+  <p class="about-hero-paragraph about-hero-study">
+    I&rsquo;m currently studying
+    <a href="https://uwaterloo.ca/computer-science/" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--yellow">Computer Science</a>
+    at the University of Waterloo, where I spend most of my time building full-stack apps, tinkering with native tools, and learning how to turn rough ideas into shipped software.
+  </p>
 
-    <p class="about-hero-paragraph">
-      I&rsquo;m currently studying
-      <a href="https://uwaterloo.ca/computer-science/" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--yellow">Computer Science</a>
-      at the University of Waterloo, where I spend most of my time building full-stack apps, tinkering with native tools, and learning how to turn rough ideas into shipped software.
-    </p>
-
+  <div class="about-hero-aside">
     <p class="about-hero-paragraph">
       Outside of being a computer science student, I&rsquo;m
       <!-- The line break inside the phrase matters: see .about-hero-rotator -->
       <span class="about-hero-rotator" id="aboutRotator">playing volleyball
       with friends.</span>
     </p>
-
-    <p class="about-hero-paragraph">
-      I&rsquo;m always open to new opportunities, collaboration, or just a friendly chat, so feel free to reach out!
-    </p>
-
-    <div class="about-hero-contact-row">
-      <a
-        href="https://linkedin.com/in/aaron-tran-157405339/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="footer-email-btn"
-        aria-label="Open LinkedIn profile"
-      >
-        <svg class="footer-email-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-        <span class="footer-email-text">LinkedIn</span>
-      </a>
-      <button type="button" class="footer-email-btn" id="aboutCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
-        <svg class="footer-email-icon icon-mail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-        <svg class="footer-email-icon icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        <span class="footer-email-text">aaron99tran@gmail.com</span>
-      </button>
-    </div>
   </div>
 
-  <!-- Portrait — width/height hold its space before the file loads -->
-  <img
-    src="images/profile.JPG"
-    alt="Portrait of Aaron Tran"
-    class="about-hero-image"
-    width="800"
-    height="1067"
-  />
+  <p class="about-hero-paragraph about-hero-close">
+    I&rsquo;m always open to new opportunities, collaboration, or just a friendly chat, so feel free to reach out!
+  </p>
+
+  <div class="about-hero-contact-row">
+    <a
+      href="https://linkedin.com/in/aaron-tran-157405339/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="footer-email-btn"
+      aria-label="Open LinkedIn profile"
+    >
+      <svg class="footer-email-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      <span class="footer-email-text">LinkedIn</span>
+    </a>
+    <button type="button" class="footer-email-btn" id="aboutCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
+      <svg class="footer-email-icon icon-mail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+      <svg class="footer-email-icon icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span class="footer-email-text">aaron99tran@gmail.com</span>
+    </button>
+  </div>
 
 </section>
 
