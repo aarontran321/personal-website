@@ -1,0 +1,4 @@
+/* wire, sheet metal, and something quiet to read */
+@font-face { font-family: "Stick"; src: url("./fonts/stick-latin-400-normal.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Gasoek One"; src: url("./fonts/gasoek-one-latin-400-normal.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Rethink Sans"; src: url("./fonts/rethink-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }

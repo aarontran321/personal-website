@@ -1,242 +1,68 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-room="day" data-view="home">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aaron Tran</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%2360a5fa'/%3E%3C/svg%3E" />
-
+  <meta name="description" content="Aaron Tran, computer science at the University of Waterloo. Engineering at Magic Hour, looking for a summer 2027 internship." />
   <meta property="og:title" content="Aaron Tran" />
-  <meta property="og:description" content="cs @ uwaterloo" />
-  <meta property="og:image" content="https://www.aarontran.net/images/og-preview.png" />
+  <meta property="og:description" content="a computer science student who engineers" />
+  <meta property="og:image" content="https://www.aarontran.net/og.png" />
   <meta property="og:url" content="https://www.aarontran.net/" />
-  <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Aaron Tran" />
-  <meta name="twitter:description" content="cs @ uwaterloo" />
-  <meta name="twitter:image" content="https://www.aarontran.net/images/og-preview.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./src/fonts.css" />
+  <link rel="stylesheet" href="./src/style.css" />
+  <script>if (location.hash.length > 1) document.documentElement.dataset.view = "work"</script>
 </head>
-<body class="light-mode">
+<body>
+  <canvas id="room" aria-hidden="true"></canvas>
 
-<header class="site-header">
-  <a href="index.html" class="site-name">Aaron Tran</a>
-
-  <nav class="site-nav" id="siteNav">
-    <span class="nav-dot" id="navDot"></span>
-    <a href="#projects" class="site-nav-link active">work</a>
-    <a href="about.html" class="site-nav-link">about</a>
-    <a href="playground.html" class="site-nav-link">playground</a>
-  </nav>
-</header>
-
-<section class="hero">
-  <div class="hero-text">
-    <h1 class="hero-title"><span class="hero-phrase hero-phrase--1">Hi,</span><span class="hero-phrase hero-phrase--2"> I&rsquo;m Aaron,</span><span class="hero-phrase hero-phrase--3"> a computer science student who</span> <span class="hero-title-accent hero-phrase hero-phrase--4">engineers.</span></h1>
-
-    <div class="hero-meta">
-      <p class="edu-line">
-        <a href="https://uwaterloo.ca/future-students/programs/computer-science"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="inline-highlight inline-highlight--yellow preview-trigger"
-           data-preview="images/waterloo-cs.jpg">
-          <span class="school-link">computer science</span>
-          <span class="edu-muted">@ university of waterloo</span>
-          <img src="images/waterloo.png" alt="" class="inline-highlight-icon" />
-        </a>
-      </p>
-
-      <ul class="hero-bullets">
-        <li><span class="bullet-arrow">&gt;</span> seeking <span class="bullet-tag orange">summer 2027<svg class="tag-circle" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path d="M10,25 C8,10 30,3 60,4 C95,5 112,15 110,26 C108,40 85,47 58,46 C28,45 6,42 10,25 Z"/></svg></span> <span class="keep-together">internship opportunities</span></li>
-
-        <li class="bullet-section">what i&rsquo;m doing</li>
-        <li><span class="bullet-arrow">&gt;</span> engineering @ <a href="https://magichour.ai" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--dark">Magic <span class="keep-together">Hour<img src="images/magichour.jpg" alt="" class="inline-highlight-icon" /></span></a> (YC W24)</li>
-        <li><span class="bullet-arrow">&gt;</span> building <a href="https://github.com/aarontran321/dowey" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--dark"><span class="keep-together">Dowey<img src="images/dowey.png" alt="" class="inline-highlight-icon" /></span></a>, a native macOS window snapper that uses the Globe key and a mouse flick</li>
-
-        <li class="bullet-section">what i&rsquo;ve done</li>
-        <li><span class="bullet-arrow">&gt;</span> IT intern @ <a href="https://www.tcdsb.org" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--dark"><span class="keep-together">TCDSB<img src="images/TCDSB_Logo.svg.webp" alt="" class="inline-highlight-icon" /></span></a> (2025)</li>
-        <li><span class="bullet-arrow">&gt;</span> built <a href="https://retermina.com" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--dark"><span class="keep-together">Retermina<img src="images/retermina.png" alt="" class="inline-highlight-icon" /></span></a>, a cross-platform terminal workspace in Tauri + Rust</li>
-        <li><span class="bullet-arrow">&gt;</span> built <a href="https://github.com/BansonVuong/BAAM" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--purple">BAAM</a>, a social betting app on Solana with an iMessage extension</li>
-        <li><span class="bullet-arrow">&gt;</span> 1st @ <a href="https://cursor.com" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--dark"><span class="keep-together">Cursor<img src="images/cursor.png" alt="" class="inline-highlight-icon" /></span></a> Toronto Hackathon</li>
-        <li><span class="bullet-arrow">&gt;</span> best use of Google Gemini @ <a href="https://hackthevalley.io/" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--blue">Hack the <span class="keep-together">Valley<img src="images/htv-logo.svg" alt="" class="inline-highlight-icon inline-highlight-icon--light-art" /></span></a></li>
-        <li><span class="bullet-arrow">&gt;</span> 3rd @ <a href="https://deepmind.google" target="_blank" rel="noopener noreferrer" class="inline-highlight inline-highlight--blue">Google <span class="keep-together">DeepMind<img src="images/deepmind-color.svg" alt="" class="inline-highlight-icon" /></span></a> Hackathon</li>
-
-        <li><span class="bullet-arrow">&gt;</span> <span class="bullet-note">more to come soon :)</span></li>
-      </ul>
+  <header>
+    <h1><a href="#" data-home aria-label="Aaron Tran, home"><span class="wire">Aaron</span> <span class="plates" aria-hidden="true"><i>T</i><i>r</i><i>a</i><i>n</i></span></a></h1>
+    <nav aria-label="Pages"><a href="#work" class="tab" data-tab><span class="to-work">work</span><span class="to-home">home</span></a></nav>
+    <div class="switches">
+      <button type="button" id="light" aria-label="Change the light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><g class="rays"><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8"/></g></svg></button>
+      <button type="button" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M4 9.4v5.2h3.4l4.8 4V5.4l-4.8 4z"/><path class="wave" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4"/></svg></button>
     </div>
-  </div>
+  </header>
 
-  <div class="scroll-indicator" aria-hidden="true">
-    <span class="scroll-text">scroll to see more</span>
-    <svg class="scroll-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="6 9 12 15 18 9"></polyline>
-    </svg>
-  </div>
-</section>
+  <main>
+    <section id="home" aria-label="About Aaron">
+      <p class="lead">A computer science student at <a href="https://uwaterloo.ca" data-focus="goose">Waterloo</a> who engineers. Looking for a <a href="mailto:aaron99tran@gmail.com" data-focus="tag">summer 2027</a> internship.</p>
 
-<div id="universal-hover-card" class="hover-preview">
-  <img id="universal-hover-img" src="" alt="Link preview">
-</div>
+      <dl>
+        <dt>Now</dt>
+        <dd>Engineering at <a href="https://magichour.ai" data-focus="sun">Magic Hour</a> (YC W24)</dd>
+        <dd>Building <a href="#dowey" data-focus="dowey">Dowey</a>, a window snapper for Mac</dd>
+        <dt>Won</dt>
+        <dd>1st of 100+ hackers at YC&nbsp;×&nbsp;ElevenLabs, <a href="#towerai" data-focus="towerai">TowerAI</a></dd>
+        <dd>1st of 50+ teams at Cursor Toronto, <a href="#marrymap" data-focus="marrymap">MarryMap</a></dd>
+        <dd>2nd of 35 teams at SummerHacks, <a href="#lasertag" data-focus="lasertag">Laser Tag Now!</a></dd>
+        <dd>3rd at the Google DeepMind Hackathon</dd>
+        <dd>Best use of Gemini at Hack the Valley</dd>
+        <dt>Before</dt>
+        <dd>IT intern at TCDSB. Made file conversion 15.6× faster, and a garden that waters itself</dd>
+        <dt>Play</dt>
+        <dd><a href="#" data-focus="volleyball" role="button">Volleyball</a> with friends, <a href="#" data-focus="koi" role="button">fishing</a> in unique places</dd>
+      </dl>
 
-<section class="projects" id="projects" aria-labelledby="projectsHeading">
-  <!-- shared icons, referenced with <use> by every card -->
-  <svg class="icon-sprite" aria-hidden="true" focusable="false">
-    <symbol id="icon-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
-    <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
-  </svg>
+      <nav class="social" aria-label="Find me">
+        <button type="button" data-copy="aaron99tran@gmail.com">Email</button>
+        <a href="https://github.com/aarontran321">GitHub</a>
+        <a href="https://linkedin.com/in/aaron-tran-157405339/">LinkedIn</a>
+        <a href="https://x.com/aarontran321">X</a>
+        <a href="https://devpost.com/aaron99tran">Devpost</a>
+        <a href="./resume.pdf">Résumé</a>
+      </nav>
+    </section>
 
-  <div class="projects-header">
-    <h2 class="section-heading" id="projectsHeading">Projects</h2>
-    <div class="section-status" aria-hidden="true">
-      <span class="status-blob"></span>
-      <span class="status-ticker" id="projectsTicker"></span>
-    </div>
-  </div>
+    <section id="work" aria-label="Work"></section>
+    <nav id="index" aria-label="Projects"></nav>
+  </main>
 
-  <div class="bento-grid">
-
-    <article class="bento-card bento-card--dowey">
-      <div class="bento-visual">
-        <img src="images/doweythumb.webp" alt="" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/doweyfinaldemo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-      </div>
-      <div class="project-meta">
-        <h3 class="project-title"><a class="project-link" href="https://github.com/aarontran321/dowey" target="_blank" rel="noopener">Dowey</a></h3>
-        <p class="project-eyebrow">macOS App &mdash; 2026</p>
-        <p class="project-desc">a native macOS window snapper in Swift &mdash; hold the Globe key, flick the mouse and let go to snap any window to a half, a quarter or the full screen, or do it all from the keyboard with arrow shortcuts that also pick windows and push them across displays. Lives in the menu bar, uses no CPU at rest, and sends no telemetry.</p>
-        <div class="project-links">
-          <a href="https://github.com/aarontran321/dowey" target="_blank" rel="noopener" aria-label="Dowey on GitHub"><svg><use href="#icon-github"/></svg></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="bento-card bento-card--lasertag">
-      <div class="bento-visual bento-visual--phone">
-        <div class="phone-frame">
-          <span class="phone-island" aria-hidden="true"></span>
-          <div class="phone-screen">
-            <img src="images/lasertagthumb.webp" alt="" class="thumb-img" />
-            <video class="thumb-video" data-src="videos/lasertagnow_demo1.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-          </div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <h3 class="project-title"><a class="project-link" href="https://github.com/ConnorXTan/phonegame" target="_blank" rel="noopener">Laser Tag Now!</a></h3>
-        <p class="project-eyebrow">Mobile Game &mdash; 2026</p>
-        <p class="project-desc">an iOS app that turns iPhones into wireless laser tag blasters over Ultra-Wideband &mdash; Nearby Interaction for aiming, peer-to-peer Bonjour/TCP networking with zero backend, three classes with power-ups, and spectator killcams, built on ARKit &amp; Core Haptics.</p>
-        <div class="project-links">
-          <a href="https://github.com/ConnorXTan/phonegame" target="_blank" rel="noopener" aria-label="Laser Tag Now! on GitHub"><svg><use href="#icon-github"/></svg></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="bento-card bento-card--baam">
-      <div class="bento-visual bento-visual--phone">
-        <div class="phone-frame phone-frame--panel">
-          <div class="phone-screen">
-            <img src="images/baamthumb.webp" alt="" class="thumb-img" />
-            <video class="thumb-video" data-src="videos/baamimsg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-          </div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <h3 class="project-title"><a class="project-link" href="https://github.com/BansonVuong/BAAM" target="_blank" rel="noopener">BAAM</a></h3>
-        <p class="project-eyebrow">Social Betting &mdash; 2026</p>
-        <p class="project-desc">multi-surface social betting platform with an iMessage extension &mdash; Solana smart contracts for on-chain wagers, MongoDB backend.</p>
-        <div class="project-links">
-          <a href="https://github.com/BansonVuong/BAAM" target="_blank" rel="noopener" aria-label="BAAM on GitHub"><svg><use href="#icon-github"/></svg></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="bento-card bento-card--retermina">
-      <div class="bento-visual">
-        <img src="images/Retermina.webp" alt="" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/reterminapromo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-      </div>
-      <div class="project-meta">
-        <h3 class="project-title"><a class="project-link" href="https://retermina.com" target="_blank" rel="noopener">Retermina</a></h3>
-        <p class="project-eyebrow">Dev Tools &mdash; 2026</p>
-        <p class="project-desc">a customizable terminal workspace on Tauri v2 &amp; Rust &mdash; native PTY shells, seven draggable panels (terminal, editor, explorer, live git diff, localhost tracker, preview, embedded Claude Code), plus Iris, a tokenless context-aware command bar. Fully local, no cloud or subscription.</p>
-        <div class="project-links">
-          <a href="https://github.com/matthewhamilton3141/Retermina" target="_blank" rel="noopener" aria-label="Retermina on GitHub"><svg><use href="#icon-github"/></svg></a>
-          <a href="https://retermina.com" target="_blank" rel="noopener" aria-label="Retermina live demo"><svg><use href="#icon-external"/></svg></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="bento-card bento-card--plotboard">
-      <div class="bento-visual bento-visual--field">
-        <img src="images/plotboardthumb.webp" alt="" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/plotboarddemo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-      </div>
-      <div class="project-meta">
-        <h3 class="project-title"><a class="project-link" href="https://plotboard-one.vercel.app/" target="_blank" rel="noopener">Plotboard</a></h3>
-        <p class="project-eyebrow">Sports Tech &mdash; 2026</p>
-        <p class="project-desc">an interactive 2D American football playbook designer and play simulator &mdash; Next.js 16 (App Router) + TypeScript + Tailwind v4 with vanilla HTML5 Canvas rendering, a deterministic physics/AI engine, and Supabase integration.</p>
-        <div class="project-links">
-          <a href="https://github.com/aarontran321/plotboard" target="_blank" rel="noopener" aria-label="Plotboard on GitHub"><svg><use href="#icon-github"/></svg></a>
-          <a href="https://plotboard-one.vercel.app/" target="_blank" rel="noopener" aria-label="Plotboard live demo"><svg><use href="#icon-external"/></svg></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="bento-card bento-card--nutriai">
-      <div class="bento-visual bento-visual--nutriai">
-        <img src="images/nutriaithumb.webp" alt="" class="thumb-img" />
-        <video class="thumb-video" data-src="videos/nutriaidemo.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-      </div>
-      <div class="project-meta">
-        <h3 class="project-title"><a class="project-link" href="https://github.com/aarontran321/nutri.ai" target="_blank" rel="noopener">nutri.ai</a></h3>
-        <p class="project-eyebrow">Health Tech &mdash; 2026</p>
-        <p class="project-desc">a pregnancy-aware food safety &amp; nutrition assistant on Next.js 16 &mdash; barcode, meal-photo &amp; screenshot scanning matched against the Open Food Facts API, with the Gemini API reasoning over a curated public-health source corpus (FDA, CDC, ACOG, NHS) to explain ingredient-level verdicts and cite its sources, plus a local consumption tracker with weekly pattern summaries.</p>
-        <div class="project-links">
-          <a href="https://github.com/aarontran321/nutri.ai" target="_blank" rel="noopener" aria-label="nutri.ai on GitHub"><svg><use href="#icon-github"/></svg></a>
-        </div>
-      </div>
-    </article>
-
-  </div>
-</section>
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-top">
-      <h2 class="section-heading footer-heading">Let&rsquo;s get <em>connected!</em></h2>
-
-      <div class="footer-actions">
-        <nav class="footer-nav" aria-label="Social links">
-          <a href="https://linkedin.com/in/aaron-tran-157405339/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="https://github.com/aarontran321" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://devpost.com/aaron99tran?ref_content=user-portfolio&ref_feature=portfolio&ref_medium=global-nav" target="_blank" rel="noopener noreferrer">Devpost</a>
-          <a href="https://x.com/aarontran321" target="_blank" rel="noopener noreferrer">X</a>
-        </nav>
-
-        <button type="button" class="footer-email-btn" id="footerCopyEmailBtn" data-email="aaron99tran@gmail.com" aria-label="Copy email address to clipboard">
-          <svg class="footer-email-icon icon-mail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-          <svg class="footer-email-icon icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          <span class="footer-email-text">aaron99tran@gmail.com</span>
-        </button>
-      </div>
-    </div>
-
-    <p class="footer-subtext">Aaron Tran &copy; 2026 <span class="footer-subtext-divider">|</span> Built with HTML, CSS &amp; JavaScript &middot; hosted on Vercel</p>
-  </div>
-</footer>
-
-  <script src="script.js"></script>
-  <script type="module" src="/components/analytics.js"></script>
-  <script type="module" src="/components/koi.js"></script>
-  <script type="module">
-    // lily pads drifting across the pond
-    import { lilyPads } from "/components/pond-extras.js";
-    document.querySelector(".hero")?.koiPond?.use(lilyPads);
-  </script>
-  <script type="module" src="/components/footer-main.jsx"></script>
+  <div id="tip" aria-hidden="true"><span></span></div>
+  <p id="say" role="status"></p>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
